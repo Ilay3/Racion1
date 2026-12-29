@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Playwright" Version="1.58.0" />
+    <ProjectReference Include="../Core/Racion.Core.csproj" />
+  </ItemGroup>
+</Project>

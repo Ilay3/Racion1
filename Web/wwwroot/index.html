@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>По вкусу — подбор рациона</title>
+  <link rel="icon" href="/leaf.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a href="/" class="brand"><img src="/leaf.svg" alt="" width="42" height="42">По вкусу</a>
+  <nav><button id="planner" class="selected">Подбор рациона</button><button id="recipes">Рецепты</button></nav>
+  <button class="login" id="account"><i data-icon="user"></i><span>Войти</span></button>
+</div></header>
+<main class="wrap">
+  <div id="quiz">
+    <article>
+      <div class="steps"><strong id="step"></strong><span id="phase"></span></div>
+      <div class="track" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+      <form id="questions">
+        <section>
+          <h1>Город и магазин</h1>
+          <p>Выберите магазин или сравните корзины по городу.</p>
+          <label for="city">Ваш город</label>
+          <div class="location"><i data-icon="pin"></i><select id="city"></select><i data-icon="down"></i></div>
+          <fieldset><legend>Магазин</legend><div class="grid" id="stores"></div></fieldset>
+          <label class="tick" id="mix"><input type="checkbox" id="mixed" checked>Разделить покупки, если так дешевле</label>
+          <label class="tick"><input type="checkbox" id="useCard">Учитывать цены по карте Магнит</label>
+          <div class="note"><i data-icon="info"></i><button type="button" id="prices">Посмотреть товары и цены</button></div>
+          <small id="status" role="status"></small>
+        </section>
+        <section hidden>
+          <h1>План и бюджет</h1><p>Сравним полную стоимость покупок на весь срок.</p>
+          <fieldset><legend>На сколько дней?</legend><div id="period" class="chips">
+            <label><input type="radio" name="days" value="1">1 день</label>
+            <label><input type="radio" name="days" value="3">3 дня</label>
+            <label><input type="radio" name="days" value="7" checked>7 дней</label>
+          </div></fieldset>
+          <div class="pair">
+            <label>Человек<select id="people"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label>Бюджет на всех, ₽<input type="number" id="budget" min="0" max="10000000" step="0.01" placeholder="Без лимита"></label>
+          </div>
+          <small>Минимального бюджета нет. Покажем, если денег не хватает.</small>
+          <label class="tick"><input id="balanced" type="checkbox" checked>Разнообразнее в пределах бюджета</label>
+          <small>Предпочтём больше разных продуктов, овощи, фрукты и источники белка. Снимите галочку для самой дешёвой корзины.</small>
+          <label class="tick" id="variety"><input type="checkbox" id="alternate">Чередовать два разных меню по дням</label>
+          <small id="varietyHint">Для максимальной экономии одно меню повторяется каждый день.</small>
+        </section>
+        <section hidden>
+          <h1>Приёмы пищи</h1>
+          <p>Выберите, на какие приёмы составить меню.</p>
+          <fieldset><legend id="mealCount"></legend><div class="chips" id="slots">
+            <label><input type="checkbox" value="0" checked>Завтрак</label>
+            <label><input type="checkbox" value="1" checked>Обед</label>
+            <label><input type="checkbox" value="3">Полдник · к чаю</label>
+            <label><input type="checkbox" value="2" checked>Ужин</label>
+          </div></fieldset>
+          <label class="tick" id="meatLabel"><input type="checkbox" id="requireMeat" checked>Мясо или птица каждый день</label>
+          <small>КБЖУ и покупки посчитаем только для выбранных приёмов.</small>
+        </section>
+        <section hidden>
+          <h1>Ваше питание</h1><p>Учитываем только отмеченные ограничения.</p>
+          <label class="tick"><input type="checkbox" id="halal">Халяль</label>
+          <small id="halalNote" hidden>Исключим мясо без отметки халяль. Состав и сертификаты товаров проверьте самостоятельно.</small>
+          <label class="tick"><input type="checkbox" id="vegetarian">Без мяса и рыбы</label>
+          <label class="tick"><input type="checkbox" id="diabetes">Сахарный диабет · контроль углеводов</label>
+          <div id="carbRule" hidden><label>Углеводы за один приём, г до<input type="number" id="mealCarbs" min="1" placeholder="Необязательно"></label>
+            <button id="sample" type="button" class="link"></button>
+            <small id="estimate"></small>
+            <small>Без лимита исключим сахар, печенье и мюсли из рецептов. Проверяйте состав на упаковке. <a href="https://www.cdc.gov/diabetes/healthy-eating/carb-counting-manage-blood-sugar.html" target="_blank" rel="noopener">Пример CDC</a> иллюстрирует подсчёт. Личный лимит согласуйте с врачом.</small></div>
+          <details><summary>Цели КБЖУ на человека в день</summary>
+            <div class="pair"><label>Ккал от<input type="number" min="0" id="minKcal" placeholder="Любое"></label><label>Ккал до<input type="number" min="0" id="maxKcal" placeholder="Любое"></label><label>Белки, г от<input type="number" min="0" id="minProtein" placeholder="Любое"></label><label>Жиры, г до<input type="number" min="0" id="maxFat" placeholder="Любое"></label><label>Углеводы, г до<input type="number" min="0" id="maxCarbs" placeholder="Любое"></label></div>
+          </details>
+          <details><summary>Исключить продукты</summary><div id="exclude" class="chips"></div></details>
+        </section>
+        <section hidden>
+          <h1>Ваша кухня</h1><p>Отметьте все доступные способы приготовления.</p>
+          <div id="methods" class="chips"></div>
+          <details open><summary>Что уже есть дома?</summary>
+            <small>Масло, соль и перец всегда исключены из покупок. Отметьте другие продукты, которых хватит на весь срок.</small>
+            <div id="pantry" class="chips"></div>
+          </details>
+        </section>
+        <div id="loading" hidden role="status">Проверяем цены в магазинах. Первая загрузка может занять несколько минут.<progress></progress></div>
+        <div class="error" role="alert" id="error"></div>
+        <div class="actions"><button type="button" class="ghost" id="back" hidden>Назад</button>
+          <button type="submit" class="primary" id="next"><span>Далее</span><i data-icon="arrow"></i></button></div>
+      </form>
+    </article>
+    <aside><div class="caption">
+      <span class="tag"><i data-icon="calendar"></i><span id="duration"></span></span>
+      <h2>Ваш рацион</h2>
+      <div class="facts"><span><i data-icon="user"></i><span id="portion"></span></span><span><i data-icon="bag"></i><span id="limit"></span></span></div>
+    </div></aside>
+  </div>
+  <div id="output" hidden></div>
+</main>
+<dialog id="modal"><button class="close" aria-label="Закрыть">×</button><div id="content"></div><button class="ghost" id="closeBottom">Закрыть ×</button></dialog>
+</body></html>
