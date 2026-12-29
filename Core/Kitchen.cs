@@ -13,11 +13,12 @@ public record Food(string Name, string Unit, Nutrition Per100, bool Basic = fals
 public record Part(string Key, int Amount)
 {
     public Food Food => Kitchen.Foods[Key];
-    public Nutrition Macros => Food.Per100.Scale(Amount / (Food.Unit == "шт" ? 1m : 100m));
+    public Nutrition Macros => Food.Per100.Scale(Amount / (Food.Unit is "шт" or "порц." ? 1m : 100m));
 }
 
 public record Dish(int Slot, string Name, int Minutes, string[] Methods, Part[] Parts, string Steps, int? Source = null)
 {
+    public bool Plate { get; init; }
     public bool HasMeat => Parts.Any(p=>p.Food.Meat);
     public string[] Instructions => Steps.Split(". ",StringSplitOptions.RemoveEmptyEntries)
         .Select(x=>x.TrimEnd('.')+".").Concat(HasMeat
@@ -61,7 +62,7 @@ public static partial class Kitchen
         ["tuna"] = new("Тунец в собственном соку","г",new(100,21,1,0)),
         ["cookie"] = new("Печенье","г",new(440,7,15,70)),
         ["muesli"] = new("Мюсли","г",new(360,9,6,68)),
-        ["tea"] = new("Чай в пакетиках","шт",new(0,0,0,0)),
+        ["tea"] = new("Чёрный чай","порц.",new(0,0,0,0)),
         ["oil"] = new("Растительное масло","г",new(900,0,100,0),true),
         ["salt"] = new("Соль","г",new(0,0,0,0),true),
         ["pepper"] = new("Чёрный перец","г",new(250,10,3,64),true)
@@ -147,6 +148,7 @@ public static partial class Kitchen
         new(2,"Ржаные бутерброды с творогом",8,["cold"],
             [new("bread",110),new("curd",200),new("tomato",150),new("nuts",15)],
             "Разомните творог и намажьте на хлеб. Выложите тонкие ломтики томатов, посыпьте дроблёным арахисом."),
-        ..MoreMeals()
+        ..MoreMeals(),
+        ..plates()
     ];
 }

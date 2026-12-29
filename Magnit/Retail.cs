@@ -77,12 +77,41 @@ public sealed class Retail
         if (size==0 || sum<=0) return null;
         var image=t.Image?.StartsWith("https://images-foodtech.magnit.ru/")==true?t.Image:null;
         return new(shop.City,shop.Name,key,size,sum,Label:t.Title,
-            Url:link.GetLeftPart(UriPartial.Path)+"?shopCode="+shop.Code+"&shopType=1",
-            Halal:title.Contains("халяль"),Card:t.Text.Contains("По карте",StringComparison.OrdinalIgnoreCase),
+            Url:shop.Code.StartsWith("point-")?link.AbsoluteUri:link.GetLeftPart(UriPartial.Path)+"?shopCode="+shop.Code+"&shopType=1",
+            Card:t.Text.Contains("По карте",StringComparison.OrdinalIgnoreCase),
             Weighed:weighed,Image:image);
     }
 
-    static async Task SelectShop(IPage page,Shop shop)
+    static string normalize(string in_text)
+    {
+        var text=in_text.ToLowerInvariant().Replace('ё','е');
+        text=Regex.Replace(text,@"\b(улица|ул|имени|им|дом|город)\b|\b(?:д|зд|здание)\.?\s*(?=\d)|^г\.?\s+"," ");
+        text=Regex.Replace(text,@"\b([а-я]\.\s*[а-я]\.)\s*([а-я]{2,})","$2 $1");
+        const string passage=@"\b(?:пр\.|пр-д\b|проезд\b)";
+        if(Regex.IsMatch(text,passage))text="проезд "+Regex.Replace(text,passage," ");
+        return Regex.Replace(text,@"[^а-я0-9/]+"," ").Trim();
+    }
+
+    public static string searchAddress(string in_address)
+    {
+        // Подсказки витрины лучше работают без инициалов и типа улицы.
+        var text=Regex.Replace(in_address,@"\b[а-я]\.\s*[а-я]\.|\b\d+-[яйе]\b", " ",RegexOptions.IgnoreCase);
+        var query=Regex.Replace(normalize(text),@"\bпроезд\b","").Trim();
+        return query.Any(char.IsLetter)?query:in_address;
+    }
+
+    public static bool matchesAddress(Shop in_shop,string in_label)
+    {
+        var city=in_shop.City.Split(" (")[0];
+        var parts=in_label.Split(',',StringSplitOptions.TrimEntries);
+        int index=Array.FindIndex(parts,p=>normalize(p)==normalize(city));
+        if(index<0 || index+1>=parts.Length)return false;
+        if(in_shop.City!=city && !in_label.Contains(in_shop.City[(city.Length+2)..^1],StringComparison.OrdinalIgnoreCase))return false;
+        var street=string.Join(", ",parts.Skip(index+1));
+        return normalize(street)==normalize(in_shop.Address);
+    }
+
+    static async Task<Shop> SelectShop(IPage page,Shop shop,CancellationToken ct)
     {
         await page.GotoAsync("https://magnit.ru/",new(){ WaitUntil=WaitUntilState.DOMContentLoaded });
         ILocator Button(string name) => page.GetByRole(AriaRole.Button, new(){Name=name,Exact=true});
@@ -95,10 +124,27 @@ public sealed class Retail
         if (!await page.GetByRole(AriaRole.Textbox,new(){Name="Адрес магазина"}).IsVisibleAsync())
             await Button("Выберите магазин").ClickAsync();
         await page.GetByRole(AriaRole.Textbox,new(){Name="Адрес магазина"}).FillAsync(shop.Search);
+        if(shop.Code.StartsWith("point-"))
+        {
+            var candidates=page.Locator(".shop-address");
+            // Сразу после ввода в списке могут ещё оставаться предыдущие результаты.
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            string[] matches;
+            do
+            {
+                matches=(await candidates.AllInnerTextsAsync()).Select(x=>x.Trim())
+                    .Where(x=>matchesAddress(shop,x)).ToArray();
+                if(matches.Length==0)await Task.Delay(200,ct);
+            } while(matches.Length==0 && timer.ElapsedMilliseconds<6000);
+            if(matches.Length!=1)throw new InvalidDataException("Точный адрес магазина не подтверждён.");
+            shop=shop with {Address=matches[0]};
+            await candidates.Filter(new(){HasTextRegex=new Regex("^"+Regex.Escape(shop.Address)+"$")}).ClickAsync();
+        }
         await page.GetByText(shop.Address,new(){Exact=true}).WaitForAsync();
         // Запрос должен однозначно определить магазин. Чужие цены никогда не подставляем.
         await Button("Выбрать").ClickAsync();
         await Address(page,shop).WaitForAsync();
+        return shop;
     }
 
     static ILocator Address(IPage page,Shop shop) =>
@@ -117,8 +163,12 @@ public sealed class Retail
         await context.RouteAsync("**/*",route=>route.Request.ResourceType is "image" or "media" or "font"
             ? route.AbortAsync() : route.ContinueAsync());
         var first=await context.NewPageAsync();
-        try { await SelectShop(first,shop); }
-        catch(TimeoutException) when(!ct.IsCancellationRequested) { await SelectShop(first,shop); }
+        try { shop=await SelectShop(first,shop,ct); }
+        catch(TimeoutException) when(!ct.IsCancellationRequested) { shop=await SelectShop(first,shop,ct); }
+        catch(PlaywrightException e) when(!ct.IsCancellationRequested && e.Message.Contains("ERR_TIMED_OUT"))
+        {
+            shop=await SelectShop(first,shop,ct);
+        }
         var pages=new[] {first,await context.NewPageAsync()};
         var offers=new System.Collections.Concurrent.ConcurrentBag<Offer>();
         var searches=Rules.GroupBy(x=>x.Query).ToArray();
@@ -146,7 +196,8 @@ public sealed class Retail
                       """);
                     foreach (var tile in json.Deserialize<Tile[]>()!)
                     foreach (var category in searches[i])
-                        if (Parse(shop,category.Key,tile) is { } offer) offers.Add(offer);
+                        if (Parse(shop,category.Key,tile) is { } offer)
+                            offers.Add(offer);
                 }
                 catch (PlaywrightException e) { Console.WriteLine($"{rule.Key}: {e.Message.Split('\n')[0]}"); }
                 catch (TimeoutException e) { Console.WriteLine($"{rule.Key}: {e.Message.Split('\n')[0]}"); }

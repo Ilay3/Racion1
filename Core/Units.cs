@@ -9,14 +9,16 @@ public static class Units
         Regex.Replace(s,@"\s","").Replace(',','.'),NumberStyles.AllowDecimalPoint,
         CultureInfo.InvariantCulture,out var n) ? n : 0;
 
-    // 5 пак × 80 г — одна пачка 400 г. Для чая считаем пакетики, для яиц — штуки.
+    // 5 пак × 80 г — одна пачка 400 г. Порция чая — один пакетик или 2 г листового.
     public static int Pack(string text, string key)
     {
         text=text.ToLowerInvariant();
         if (key=="tea")
         {
             var tea=Regex.Match(text,@"(\d{1,3})\s*(?:пак|шт|пирам)");
-            return tea.Success ? int.Parse(tea.Groups[1].Value) : 0;
+            if(tea.Success)return int.Parse(tea.Groups[1].Value);
+            var loose=Regex.Match(text,@"листов[а-я]*.*?(\d{1,4})\s*г\b");
+            return loose.Success ? int.Parse(loose.Groups[1].Value)/2 : 0;
         }
         var m=Regex.Match(text,@"(?:(\d{1,3})\s*(?:пак(?:етик[а-я]*)?|шт)?\.?\s*(?:[*хx×]|по)\s*)?(\d{1,5}(?:[.,]\d{1,4})?)\s*(мл|кг|шт|гр|г|л)\b");
         if (!m.Success) return 0;

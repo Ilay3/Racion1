@@ -22,20 +22,27 @@
       <form id="questions">
         <section>
           <h1>Город и магазин</h1>
-          <p>Выберите магазин или сравните корзины по городу.</p>
+          <p>Отметьте адреса, чтобы сравнить стоимость покупок в выбранных магазинах.</p>
           <label for="city">Ваш город</label>
-          <div class="location"><i data-icon="pin"></i><select id="city"></select><i data-icon="down"></i></div>
-          <fieldset><legend>Магазин</legend><div class="grid" id="stores"></div></fieldset>
+          <div class="location"><i data-icon="pin"></i><input id="city" type="search" list="cities" autocomplete="off" placeholder="Начните вводить город"><datalist id="cities"></datalist></div>
+          <label class="tick"><input id="byAddress" type="checkbox" checked>Сравнивать по адресам</label>
+          <fieldset id="cityStores" hidden><legend>Каталоги по городу</legend><div class="grid" id="stores"></div></fieldset>
+          <small id="status" role="status">Загружаем города…</small>
+          <div id="addresses"></div>
+          <div id="points"></div>
           <label class="tick" id="mix"><input type="checkbox" id="mixed" checked>Разделить покупки, если так дешевле</label>
           <label class="tick"><input type="checkbox" id="useCard">Учитывать цены по карте Магнит</label>
           <div class="note"><i data-icon="info"></i><button type="button" id="prices">Посмотреть товары и цены</button></div>
-          <small id="status" role="status"></small>
         </section>
         <section hidden>
           <h1>План и бюджет</h1><p>Сравним полную стоимость покупок на весь срок.</p>
           <fieldset><legend>На сколько дней?</legend><div id="period" class="chips">
             <label><input type="radio" name="days" value="1">1 день</label>
+            <label><input type="radio" name="days" value="2">2 дня</label>
             <label><input type="radio" name="days" value="3">3 дня</label>
+            <label><input type="radio" name="days" value="4">4 дня</label>
+            <label><input type="radio" name="days" value="5">5 дней</label>
+            <label><input type="radio" name="days" value="6">6 дней</label>
             <label><input type="radio" name="days" value="7" checked>7 дней</label>
           </div></fieldset>
           <div class="pair">
@@ -44,9 +51,12 @@
           </div>
           <small>Минимального бюджета нет. Покажем, если денег не хватает.</small>
           <label class="tick"><input id="balanced" type="checkbox" checked>Разнообразнее в пределах бюджета</label>
-          <small>Предпочтём больше разных продуктов, овощи, фрукты и источники белка. Снимите галочку для самой дешёвой корзины.</small>
-          <label class="tick" id="variety"><input type="checkbox" id="alternate">Чередовать два разных меню по дням</label>
-          <small id="varietyHint">Для максимальной экономии одно меню повторяется каждый день.</small>
+          <small id="target"></small>
+          <label id="variety">Меню по дням<select id="schedule">
+            <option value="daily">Разные блюда по дням</option>
+            <option value="alternate">Чередовать два меню</option>
+            <option value="repeat">Повторять одно меню</option>
+          </select></label>
         </section>
         <section hidden>
           <h1>Приёмы пищи</h1>
@@ -58,18 +68,20 @@
             <label><input type="checkbox" value="2" checked>Ужин</label>
           </div></fieldset>
           <label class="tick" id="meatLabel"><input type="checkbox" id="requireMeat" checked>Мясо или птица каждый день</label>
+          <div id="plateRule">
+            <label class="tick"><input type="checkbox" id="balancedPlate" checked>Сбалансированная тарелка на обед и ужин</label>
+            <small>При подаче ½ тарелки занимают овощи, ¼ — белковый продукт и ¼ — гарнир. В рецепте указан вес до приготовления.</small>
+          </div>
           <small>КБЖУ и покупки посчитаем только для выбранных приёмов.</small>
         </section>
         <section hidden>
           <h1>Ваше питание</h1><p>Учитываем только отмеченные ограничения.</p>
-          <label class="tick"><input type="checkbox" id="halal">Халяль</label>
-          <small id="halalNote" hidden>Исключим мясо без отметки халяль. Состав и сертификаты товаров проверьте самостоятельно.</small>
           <label class="tick"><input type="checkbox" id="vegetarian">Без мяса и рыбы</label>
           <label class="tick"><input type="checkbox" id="diabetes">Сахарный диабет · контроль углеводов</label>
-          <div id="carbRule" hidden><label>Углеводы за один приём, г до<input type="number" id="mealCarbs" min="1" placeholder="Необязательно"></label>
+          <div><label>Углеводы за один приём, г до<input type="number" id="mealCarbs" min="1" placeholder="Необязательно"></label>
             <button id="sample" type="button" class="link"></button>
             <small id="estimate"></small>
-            <small>Без лимита исключим сахар, печенье и мюсли из рецептов. Проверяйте состав на упаковке. <a href="https://www.cdc.gov/diabetes/healthy-eating/carb-counting-manage-blood-sugar.html" target="_blank" rel="noopener">Пример CDC</a> иллюстрирует подсчёт. Личный лимит согласуйте с врачом.</small></div>
+            <small><a href="https://www.cdc.gov/diabetes/healthy-eating/carb-counting-manage-blood-sugar.html" target="_blank" rel="noopener">Пример подсчёта CDC</a>. При диабете личный лимит согласуйте с врачом.</small></div>
           <details><summary>Цели КБЖУ на человека в день</summary>
             <div class="pair"><label>Ккал от<input type="number" min="0" id="minKcal" placeholder="Любое"></label><label>Ккал до<input type="number" min="0" id="maxKcal" placeholder="Любое"></label><label>Белки, г от<input type="number" min="0" id="minProtein" placeholder="Любое"></label><label>Жиры, г до<input type="number" min="0" id="maxFat" placeholder="Любое"></label><label>Углеводы, г до<input type="number" min="0" id="maxCarbs" placeholder="Любое"></label></div>
           </details>

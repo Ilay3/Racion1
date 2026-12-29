@@ -1,14 +1,18 @@
 namespace Racion.Core;
 
 public record Preferences(string City, string Store, int Days, int People, decimal? Budget,
-    bool Alternate, bool Halal, bool Vegetarian, bool Diabetes, int? MealCarbs,
+    bool Alternate, bool Vegetarian, bool Diabetes, int? MealCarbs,
     int? MinKcal, int? MaxKcal, int? MinProtein, int? MaxFat, int? MaxCarbs,
     string[] Methods, string[] Exclude, string[] Pantry, bool Mixed = false, bool UseCard = false,
     int[]? Slots=null, bool RequireMeat=false, bool Balanced=false, string[][]? FixedMenu=null,
-    Dictionary<string,string>? Products=null);
+    Dictionary<string,string>? Products=null, bool CommonBasket=false, bool Daily=false,
+    StorePoint[]? Points=null, bool BalancedPlate=false);
+
+public record StorePoint(string Chain,string Address,Dictionary<string,PointPrice> Prices);
+public record PointPrice(int Size,decimal Price,bool Weighed);
 
 public record Offer(string City, string Store, string Key, int Size, decimal Price,
-    int Stock = int.MaxValue, bool Halal = false, string? Label = null, string? Url = null, bool Card = false,
+    int Stock = int.MaxValue, string? Label = null, string? Url = null, bool Card = false,
     bool Weighed = false, string? Image = null, DateOnly? SourceDate = null)
 {
     public string Id => $"{Store}|{Url}|{Key}|{Label}|{Size}";
@@ -98,38 +102,57 @@ public static class Planner
     public static Result? Solve(Preferences p, Offer[] catalog, CancellationToken ct = default)
     {
         int[] slots=p.Slots??[0,1,2];
-        bool alternate=p.Alternate && p.Days>1;
-        if (p.Days is not (1 or 3 or 7) || p.People is < 1 or > 6 || p.Budget < 0
+        bool daily=p.Daily && p.Days>1;
+        bool alternate=!daily && p.Alternate && p.Days>1;
+        int cycleLength=daily?p.Days:alternate?2:1;
+        if (p.Days is <1 or >7 || p.People is < 1 or > 6 || p.Budget < 0
             || p.MealCarbs<=0 || p.MinKcal>p.MaxKcal || slots.Length is <1 or >4
             || slots.Any(s=>s is <0 or >3) || slots.Distinct().Count()!=slots.Length
             || p.Methods==null || p.Exclude==null || p.Pantry==null
-            || (p.FixedMenu is {} f && (f.Length!=(alternate?2:1) || f.Any(row=>row?.Length!=slots.Length))))
+            || (p.FixedMenu is {} f && (f.Length!=cycleLength || f.Any(row=>row?.Length!=slots.Length))))
             throw new ArgumentException("Проверьте сроки, приёмы пищи и лимиты питания.");
 
         bool Buy(Part part)=>!part.Food.Basic && !p.Pantry.Contains(part.Key);
         var available=catalog.Where(o=>o.City==p.City && (p.Store=="*" || o.Store==p.Store)
-            && o.Stock>0 && o.Size>0 && o.Price>0 && (!o.Card || p.UseCard)
-            && (!p.Halal || !Kitchen.Foods[o.Key].Meat || o.Halal)).ToArray();
+            && o.Stock>0 && o.Size>0 && o.Price>0 && (!o.Card || p.UseCard)).ToArray();
         var stores=available.GroupBy(o=>o.Store).ToDictionary(g=>g.Key,g=>g.ToArray());
+        if(p.CommonBasket && stores.Count<2)return null;
+        var comparisonStock=stores.ToDictionary(s=>s.Key,s=>s.Value.ToLookup(o=>o.Key));
+        var comparisonPrices=new Dictionary<(string Store,string Key,int Amount),decimal?>();
+        decimal? StorePrice(string store,string key,int amount)
+        {
+            if(!comparisonPrices.TryGetValue((store,key,amount),out var price))
+                comparisonPrices[(store,key,amount)]=price=Cheapest(key,amount,comparisonStock[store][key].ToArray())?.Cost;
+            return price;
+        }
         var groups=p.Mixed && stores.Count>1
             ? new Dictionary<string,Offer[]>{{"Несколько магазинов",available}} : stores;
         var recipes=Kitchen.Dishes.Where(d=>d.Methods.Intersect(p.Methods).Any()
+            && (d.Slot is not (1 or 2) || d.Plate==p.BalancedPlate)
             && !d.Parts.Any(i=>p.Exclude.Contains(i.Key)
                 || (p.Vegetarian && (i.Food.Meat || i.Key is "fish" or "mackerel" or "tuna"))
-                || (p.Halal && i.Food.Meat && p.Pantry.Contains(i.Key))
                 || (p.Diabetes && i.Key is "sugar" or "muesli" or "cookie"))
-            && (p.MealCarbs==null || d.Macros.Carbs<=p.MealCarbs)).ToArray();
+            && (p.MealCarbs==null || d.Macros.Carbs<=p.MealCarbs)
+            && (!p.CommonBasket || d.Parts.All(i=>!Buy(i)||comparisonStock.Values.All(s=>s.Contains(i.Key))))).ToArray();
 
         Day? Check(Dish[] meals)
         {
-            if(p.RequireMeat && !meals.Any(d=>d.HasMeat))return null;
+            if(p.RequireMeat && !meals.Any(d=>d.Slot is 1 or 2 && d.HasMeat))return null;
+            if(p.BalancedPlate && meals.DistinctBy(d=>d.Name).Count()!=meals.Length)return null;
             var n=Nutrition.Sum(meals.Select(d=>d.Macros));
             return n.Kcal<p.MinKcal || n.Kcal>p.MaxKcal || n.Protein<p.MinProtein ||
                 n.Fat>p.MaxFat || n.Carbs>p.MaxCarbs ? null : new(meals,n);
         }
 
         Plan? best=null;
-        int score=-1;
+        decimal score=decimal.MinValue;
+        decimal Rank(decimal cost,int quality)
+        {
+            if(p.FixedMenu!=null || !p.Balanced || cost>p.Budget)return -cost;
+            if(p.Budget is not >0)return quality;
+            var distance=Math.Abs(cost/p.Budget.Value-0.9m);
+            return 10000m+quality/(decimal)cycleLength-300m*distance;
+        }
         List<Swap> changes=[];
         foreach(var (name,offers) in groups)
         {
@@ -145,16 +168,17 @@ public static class Planner
                 foreach(var part in dish.Parts)
                     if(Buy(part))needs[part.Key]=needs.GetValueOrDefault(part.Key)+part.Amount*p.People*times;
             }
-            decimal? Cost(Day a,Day? b)
+            decimal? Cost(params Day[] days)
             {
                 ct.ThrowIfCancellationRequested();
                 needs.Clear();
                 basket.Clear();
-                Add(a,b==null?p.Days:(p.Days+1)/2);
-                if(b!=null)Add(b,p.Days/2);
+                for(int i=0;i<days.Length;i++)
+                    Add(days[i],(p.Days+days.Length-1-i)/days.Length);
                 decimal total=0;
                 foreach(var (key,amount) in needs)
                 {
+                    if(p.CommonBasket && stores.Keys.Any(store=>StorePrice(store,key,amount)==null))return null;
                     if(!cache.TryGetValue((key,amount),out var line))
                         cache[(key,amount)]=line=Cheapest(key,amount,stock[key].ToArray());
                     if(line==null)return null;
@@ -184,35 +208,91 @@ public static class Planner
                 return Expand(0);
             }
 
-            void Consider(Day a,Day? b,int quality)
+            void Consider(Day[] days,int quality)
             {
-                if(b!=null && a.Meals.Where((d,i)=>d==b.Meals[i]).Any())return;
-                if(Cost(a,b) is not {} cost)return;
-                int rank=p.Balanced && !(cost>p.Budget)?quality:0;
+                if(alternate && days[0].Meals.Where((d,i)=>d==days[1].Meals[i]).Any())return;
+                if(Cost(days) is not {} cost)return;
+                var rank=Rank(cost,quality);
                 if(best!=null && (rank<score || rank==score && cost>=best.Cost))return;
                 score=rank;
-                best=new(name,b==null?[a]:[a,b],basket.ToArray(),cost);
+                best=new(name,days,basket.ToArray(),cost);
             }
 
-            if(!alternate)
-                foreach(var day in Days(0))Consider(day,null,p.Balanced?Variety(day):0);
-            else if(p.FixedMenu!=null)
+            if(p.FixedMenu!=null)
             {
-                if(Days(0).FirstOrDefault() is {} a && Days(1).FirstOrDefault() is {} b)
-                    Consider(a,b,0);
+                var fixedDays=Enumerable.Range(0,cycleLength).SelectMany(i=>Days(i).Take(1)).ToArray();
+                if(fixedDays.Length==cycleLength)Consider(fixedDays,0);
             }
+            else if(daily)
+            {
+                // Начинаем с доступного меню на весь срок, затем меняем по одному приёму.
+                var seed=Days(0).Select(d=>(day:d,cost:Cost(d))).Where(x=>x.cost.HasValue)
+                    .OrderBy(x=>x.cost).FirstOrDefault();
+                if(seed.day==null)continue;
+                var week=Enumerable.Repeat(seed.day,p.Days).ToArray();
+                int Quality()
+                {
+                    int unique=week.SelectMany(d=>d.Meals).DistinctBy(d=>d.Name).Count();
+                    int repeats=0;
+                    for(int day=1;day<week.Length;day++)
+                    for(int i=0;i<slots.Length;i++)
+                        if(week[day-1].Meals.Any(d=>d.Name==week[day].Meals[i].Name))
+                            repeats+=week[day].Meals[i].Plate?2:1;
+                    return week.Sum(Variety)+unique*18-repeats*24;
+                }
+                var positions=Enumerable.Range(0,slots.Length).OrderByDescending(i=>p.BalancedPlate && slots[i] is 1 or 2).ToArray();
+                for(int pass=0;pass<2;pass++)
+                for(int offset=0;offset<week.Length;offset++)
+                foreach(int i in positions)
+                {
+                    int day=pass==0?offset:week.Length-1-offset;
+                    var selected=week[day];
+                    var current=Rank(Cost(week)!.Value,Quality());
+                    foreach(var dish in pool[slots[i]])
+                    {
+                        Dish[] meals=[..selected.Meals];
+                        meals[i]=dish;
+                        if(Check(meals) is not {} candidate)continue;
+                        week[day]=candidate;
+                        if(Cost(week) is not {} cost)continue;
+                        var rank=Rank(cost,Quality());
+                        if(rank>current)
+                        {
+                            selected=candidate;
+                            current=rank;
+                        }
+                    }
+                    week[day]=selected;
+                }
+                // Перестановка целых дней сохраняет порции, дневные ограничения и стоимость корзины.
+                int quality=Quality();
+                if(p.Balanced && p.BalancedPlate)
+                {
+                    for(int i=0;i<week.Length;i++)
+                    for(int j=i+1;j<week.Length;j++)
+                    {
+                        (week[i],week[j])=(week[j],week[i]);
+                        int candidate=Quality();
+                        if(candidate>quality)quality=candidate;
+                        else (week[i],week[j])=(week[j],week[i]);
+                    }
+                }
+                Consider(week,quality);
+            }
+            else if(!alternate)
+                foreach(var day in Days(0))Consider([day],p.Balanced?Variety(day):0);
             else
             {
                 // Ограничиваем число пар при четырёх приёмах. Сохраняем также
                 // дешёвого представителя каждого блюда, чтобы было что чередовать.
-                var ordered=Days(0).Select(day=>(day,cost:Cost(day,null)??decimal.MaxValue,q:p.Balanced?Variety(day):0))
+                var ordered=Days(0).Select(day=>(day,cost:Cost(day)??decimal.MaxValue,q:p.Balanced?Variety(day):0))
                     .OrderBy(x=>x.cost).ToArray();
                 var shortlist=ordered.Take(120).Concat(ordered.OrderByDescending(x=>x.q).Take(100))
                     .Concat(ordered.SelectMany(x=>x.day.Meals.Select(d=>(d,x))).DistinctBy(t=>t.d).Select(t=>t.x))
                     .DistinctBy(x=>x.day).ToArray();
                 foreach(var a in shortlist)
                 foreach(var b in shortlist)
-                    Consider(a.day,b.day,a.q+b.q);
+                    Consider([a.day,b.day],a.q+b.q);
             }
 
             if(best==null || best.Store!=name)continue;
@@ -224,13 +304,13 @@ public static class Planner
                 var options=new List<Swap>();
                 foreach(var dish in pool[slots[i]])
                 {
-                    if(cycle.Any(d=>d.Meals[i]==dish))continue;
+                    if(cycle[day].Meals[i]==dish || alternate && cycle.Any(d=>d.Meals[i]==dish))continue;
                     Dish[] meals=[..cycle[day].Meals];
                     meals[i]=dish;
                     if(Check(meals) is not {} replacement)continue;
                     Day[] next=[..cycle];
                     next[day]=replacement;
-                    if(Cost(next[0],next.ElementAtOrDefault(1)) is {} price)
+                    if(Cost(next) is {} price)
                         options.Add(new(day,i,dish,price));
                 }
                 changes.AddRange(options.OrderBy(x=>x.Cost).Take(5));
@@ -241,9 +321,9 @@ public static class Planner
         // Сравниваем потребность одного и того же меню. Пропуски не стоят ноль.
         var byStore=new Dictionary<string,Dictionary<string,decimal?>>();
         var totals=new Dictionary<string,decimal>();
-        foreach(var (store,list) in stores)
+        foreach(var store in stores.Keys)
         {
-            var prices=best.Basket.ToDictionary(l=>l.Key,l=>Cheapest(l.Key,l.Required,list.Where(o=>o.Key==l.Key).ToArray())?.Cost);
+            var prices=best.Basket.ToDictionary(l=>l.Key,l=>StorePrice(store,l.Key,l.Required));
             byStore[store]=prices;
             if(prices.Values.All(x=>x.HasValue))totals[store]=prices.Values.Sum()??0;
         }

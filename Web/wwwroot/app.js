@@ -13,12 +13,12 @@ const icon = k => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[
 all('[data-icon]').forEach(i => i.innerHTML=icon(i.dataset.icon));
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const rub = n => n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
-const daysText = n => n===1?'1 день':n===3?'3 дня':'7 дней';
+const daysText = n => n+(n===1?' день':n<=4?' дня':' дней');
 const titles = ['Где покупать','План и бюджет','Приёмы пищи','Питание','Кухня'];
 const equipment = {stove:'Плита',oven:'Духовка',air:'Аэрогриль',multi:'Мультиварка',micro:'Микроволновка',cold:'Без нагрева'};
 const meals = ['Завтрак','Обед','Ужин','Полдник'];
 const numbers = ['budget','mealCarbs','minKcal','maxKcal','minProtein','maxFat','maxCarbs'];
-const flags = ['alternate','halal','vegetarian','diabetes','mixed','useCard','balanced','requireMeat'];
+const flags = ['vegetarian','diabetes','mixed','useCard','balanced','requireMeat','balancedPlate'];
 const quiz = $('#quiz'), out = $('#output'), modal = $('#modal'), content = $('#content');
 let data, member, step=0;
 async function api(url,body) {
@@ -29,47 +29,178 @@ async function api(url,body) {
     typeof value==='string'?value:'Не удалось выполнить запрос. Проверьте данные.');
   return value;
 }
-function shops(selected=null) {
-  const city = data.cities.find(c=>c.name===$('#city').value);
-  if (!city.stores.includes(selected) && selected!=='*') selected=city.stores.length>1?'*':city.stores[0];
-  $('#status').textContent=city.name==='Саратов'?'Магнит — цены конкретного магазина. Пятёрочка и Чижик — цены по Саратову с ShopoClick. Ассортимент ограничен.':'Цены магазина с magnit.ru.';
-  $('#stores').innerHTML = (city.stores.length>1?[...city.stores,'*']:city.stores).map(name=>{
+let points=[];
+function displayPoints(){
+  const active=$('#byAddress').checked;
+  $('#cityStores').hidden=active;
+  $('#addresses').hidden=$('#points').hidden=!active;
+  $('#prices').disabled=active?!points.length:!chosen('stores').length;
+  $('#points').innerHTML=points.map((point,i)=>'<div class="purchase"><strong>'+
+    esc(data.chains[point.chain]+' · '+point.address)+'</strong><small>'+
+    (Object.keys(point.prices).length?'Ваших цен · '+Object.keys(point.prices).length:
+      point.chain==='magnit'?'Проверим адрес на magnit.ru':'Нужны цены с ценника или чека')+
+    '</small><button type="button" class="link" data-edit-price="'+i+'">Ввести цены</button> '+
+    '<button type="button" class="link" data-remove-point="'+i+'">Убрать</button></div>').join('');
+  all('[data-remove-point]').forEach(b=>b.onclick=()=>{
+    points.splice(+b.dataset.removePoint,1);
+    displayPoints();
+  });
+  all('[data-edit-price]').forEach(b=>b.onclick=()=>editPrices(points[+b.dataset.editPrice]));
+  all('#addresses input[data-chain]').forEach(el=>el.checked=points.some(p=>p.chain===el.dataset.chain&&p.address===el.value));
+  summary();
+}
+function editPrices(point){
+  popup('<h2>'+esc(data.chains[point.chain])+'</h2><p>'+esc(point.address)+'</p>'+
+    '<p>Введите цену упаковки и её размер. Для товара на вес укажите цену за килограмм. Пустые строки пропускаются. При ручном вводе используются только ваши цены для этой точки.</p>'+
+    '<form id="pointForm">'+data.foods.map(f=>{
+      const current=point.prices[f.key];
+      return '<fieldset data-key="'+f.key+'"><legend>'+esc(f.name)+'</legend><div class="pair">'+
+        '<label>Цена, ₽<input type="number" min="0.01" max="1000000" step="0.01" value="'+(current?.price??'')+'"></label>'+
+        '<label>В упаковке, '+esc(f.unit)+'<input type="number" min="1" max="50000" value="'+(current?.size??'')+'"></label></div>'+
+        (f.unit==='г'?'<label class="tick"><input type="checkbox" '+(current?.weighed?'checked':'')+'>На вес, цена за кг</label>':'')+'</fieldset>';
+    }).join('')+'<button class="primary">Применить цены</button></form>');
+  const rows=all('#pointForm fieldset');
+  for(const row of rows){
+    const [price,size,weight]=row.querySelectorAll('input');
+    row.oninput=()=>{size.disabled=!!weight?.checked;size.required=!!price.value&&!size.disabled;};
+    row.oninput();
+  }
+  $('#pointForm').onsubmit=e=>{
+    e.preventDefault();
+    const prices={};
+    for(const row of rows){
+      const [price,size,weight]=row.querySelectorAll('input');
+      if(price.value)prices[row.dataset.key]={price:+price.value,size:weight?.checked?1000:+size.value,weighed:!!weight?.checked};
+    }
+    point.prices=prices;
+    modal.close();
+    displayPoints();
+  };
+}
+function addresses(city){
+  for(const [chain,name] of Object.entries(data.chains)){
+    const panel=document.createElement('details');
+    panel.innerHTML='<summary>'+esc(name)+' · адреса</summary><small hidden></small><ul></ul><button type="button" class="link">Показать ещё</button>';
+    $('#addresses').append(panel);
+    const more=panel.querySelector('button');
+    const note=panel.querySelector('small');
+    let page=1;
+    more.onclick=async()=>{
+      more.disabled=true;
+      more.textContent='Загружаем адреса…';
+      try{
+        const url='addresses?'+new URLSearchParams({city,chain,page});
+        let result;
+        try{
+          result=await api(url);
+          if(result.items.length){
+            try{localStorage.setItem(url,JSON.stringify({result,time:Date.now()}));}catch{}
+          }
+        }catch(err){
+          let saved;
+          try{saved=JSON.parse(localStorage.getItem(url));}catch{}
+          if(!saved?.result?.items?.length || Date.now()-saved.time>7*86400000)throw err;
+          result=saved.result;
+          note.hidden=false;
+          note.textContent='Справочник недоступен. Сохранённые адреса от '+new Date(saved.time).toLocaleDateString('ru-RU')+'.';
+        }
+        if(!panel.isConnected)return;
+        panel.querySelector('ul').insertAdjacentHTML('beforeend',result.items.map(x=>'<li><label class="tick"><input type="checkbox" data-chain="'+chain+'" value="'+esc(x)+'">'+esc(x)+'</label></li>').join(''));
+        displayPoints();
+        if(page===1&&!result.items.length)panel.querySelector('ul').textContent='В справочнике нет адресов этой сети.';
+        page++;
+        more.hidden=!result.more;
+        more.textContent='Показать ещё';
+      }catch(err){more.textContent=err.message+' Повторить';}
+      finally{more.disabled=false;}
+    };
+    panel.ontoggle=()=>{if(panel.open&&page===1&&!more.disabled)more.click();};
+    if(chain==='magnit')panel.open=true;
+  }
+  const extra=document.createElement('details');
+  extra.innerHTML='<summary>Добавить адрес вручную</summary><label>Сеть<select>'+
+    Object.entries(data.chains).map(([key,name])=>'<option value="'+key+'">'+esc(name)+'</option>').join('')+
+    '</select></label><label>Улица и дом<input type="text" maxlength="160" placeholder="Например, Огородная, 225В"></label>'+
+    '<button type="button" class="link">Добавить магазин</button>';
+  $('#addresses').append(extra);
+  extra.querySelector('button').onclick=()=>{
+    const field=extra.querySelector('input');
+    const chain=extra.querySelector('select').value;
+    const address=field.value.trim();
+    if(!address||points.some(p=>p.chain===chain&&p.address===address))return;
+    if(points.length>=10){$('#error').textContent='Можно выбрать до 10 точек.';return;}
+    points.push({chain,address,prices:{}});
+    field.value='';
+    displayPoints();
+  };
+}
+let shopRequest=0;
+async function shops(selected=null,savedPoints=[]) {
+  const request=++shopRequest;
+  const query=$('#city').value.trim().toLowerCase();
+  const city=data.cities.find(c=>c.name.toLowerCase()===query);
+  $('#stores').replaceChildren();
+  $('#addresses').replaceChildren();
+  points=structuredClone(savedPoints);
+  displayPoints();
+  $('#prices').disabled=!points.length;
+  $('#status').textContent=city?'Проверяем магазины…':'Выберите город из списка.';
+  if(!city)return;
+  $('#city').value=city.name;
+  if($('#byAddress').checked){
+    $('#status').textContent='Выберите до 10 точек. Магнит проверяет адрес на витрине. Для Пятёрочки и Чижика введите цены по каждому адресу. Городские цены исключены.';
+    addresses(city.name);
+    return;
+  }
+  let stores;
+  try{stores=await api('stores?'+new URLSearchParams({city:city.name}));}
+  catch(err){if(request===shopRequest)$('#status').textContent=err.message;return;}
+  if(request!==shopRequest)return;
+  $('#prices').disabled=!stores.length;
+  $('#status').textContent=stores.length?'Каталоги без адреса показывают цены по городу.':'Городской каталог недоступен. Выберите сравнение по адресам.';
+  if(!stores.includes(selected))selected=stores.length>1?'*':stores[0];
+  $('#stores').innerHTML = (stores.length>1?[...stores,'*']:stores).map(name=>{
     const mark=name==='*'?'<b>'+icon('basket')+'</b>':
       name.startsWith('Пят')?'<b class="five">5</b>':name.startsWith('Чиж')?'<b class="bird">Ч</b>':'<b class="magnet">М</b>';
     return '<label class="shop">'+mark+esc(name==='*'?'Все магазины':name)+'<input type="radio" name="shop" value="'+esc(name)+'" '+(name===selected?'checked':'')+'></label>';
   }).join('');
+  summary();
 }
 const chosen = id => all('#'+id+' input:checked').map(i=>i.value);
 function params(){
   const p={city:$('#city').value,store:chosen('stores')[0],people:+$('#people').value,days:+chosen('period')[0]};
+  if($('#byAddress').checked&&points.length){
+    p.points=structuredClone(points);
+    p.store='*';
+  }
   for(const k of numbers) p[k]=$('#'+k).value===''?null:+$('#'+k).value;
   for(const k of flags) p[k]=$('#'+k).checked;
   for(const k of ['pantry','methods','exclude']) p[k]=chosen(k);
   p.slots=chosen('slots').map(Number);
-  if(!p.slots.some(n=>n===1||n===2)||p.vegetarian||p.halal)p.requireMeat=false;
+  if(!p.slots.some(n=>n===1||n===2))p.balancedPlate=p.requireMeat=false;
+  if(p.vegetarian)p.requireMeat=false;
   if(p.store!=='*')p.mixed=false;
-  if(p.days===1)p.alternate=false;
-  if(!p.diabetes)p.mealCarbs=null;
+  p.daily=p.days>1&&$('#schedule').value==='daily';
+  p.alternate=p.days>1&&$('#schedule').value==='alternate';
   return p;
 }
 function summary(){
   const p=params();
-  $('#mix').hidden=p.store!=='*';
-  $('#variety').hidden=$('#varietyHint').hidden=p.days===1;
-  $('#varietyHint').textContent=p.alternate?'Два набора блюд будут сменять друг друга через день.':'Для максимальной экономии одно меню повторяется каждый день.';
-  $('#halalNote').hidden=!p.halal;
-  $('#carbRule').hidden=!p.diabetes;
-  $('#meatLabel').hidden=!p.slots.some(n=>n===1||n===2);
+  $('#mix').hidden=p.store!=='*'||p.points?.length===1;
+  $('#variety').hidden=p.days===1;
+  $('#target').textContent=!p.balanced?'Подберём экономичный вариант.':
+    p.budget>0?'Ориентир на весь срок — '+rub(p.budget*0.9)+'. Оставим по возможности 10% в запасе.':
+    'Предпочтём разные продукты, овощи и источники белка.';
+  $('#plateRule').hidden=!p.slots.some(n=>n===1||n===2);
+  $('#meatLabel').hidden=$('#plateRule').hidden||p.vegetarian;
   $('#mealCount').textContent='Выбрано на день · '+p.slots.length;
   const total=p.maxCarbs??200;
-  const estimate=Math.floor(total/Math.max(3,p.slots.length));
+  const estimate=p.slots.length?Math.floor(total/p.slots.length):0;
   $('#sample').textContent='Подставить пример · '+estimate+' г';
   $('#sample').disabled=estimate<1;
   $('#sample').onclick=()=>{$('#mealCarbs').value=estimate;summary();};
   $('#estimate').textContent=(p.maxCarbs===null?'Учебный пример CDC, 200 г за день':'Ваш предел '+total+' г за день')+
-    '. Делим поровну на '+Math.max(3,p.slots.length)+' приёма для примера. Это не персональная норма.';
-  $('#halalNote').textContent='В этом режиме мясное блюдо необязательно. Учитываем только мясо с пометкой халяль. Состав и сертификаты проверьте самостоятельно.';
-  $('#mealCarbs').disabled=!p.diabetes;
+    '. Для примера делим поровну на выбранные приёмы ('+p.slots.length+').';
   $('#duration').textContent=daysText(p.days);
   $('#portion').textContent=p.people+' '+(p.people===1?'человек':p.people<5?'человека':'человек');
   $('#limit').textContent=p.budget===null?(p.balanced?'Без лимита':'Минимальная цена'):'До '+rub(p.budget);
@@ -87,10 +218,12 @@ function show(n){
   summary(); scrollTo(0,0);
 }
 function restore(p){
-  if(data.cities.some(x=>x.name===p.city))$('#city').value=p.city;
-  shops(p.store);
+  $('#city').value=p.city;
+  $('#byAddress').checked=!!p.points;
+  shops(p.store,p.points??[]);
   all('#slots input').forEach(el=>el.checked=(p.slots??[0,1,2]).includes(+el.value));
   $('#people').value=p.people;
+  $('#schedule').value=p.daily?'daily':p.alternate?'alternate':'repeat';
   for(const k of flags)$('#'+k).checked=p[k];
   for(const k of numbers)$('#'+k).value=p[k]??'';
   for(const id of ['pantry','exclude','methods']) all('#'+id+' input').forEach(i=>i.checked=p[id].includes(i.value));
@@ -100,7 +233,7 @@ function restore(p){
 async function init(){
   [data,member]=await Promise.all([api('config'),api('me')]);
   $('#account span').textContent=member.email?'Профиль':'Войти';
-  $('#city').replaceChildren(...data.cities.map(c=>new Option(c.name,c.name)));
+  $('#cities').replaceChildren(...data.cities.map(c=>new Option(c.name,c.name)));
   if(data.cities.some(c=>c.name==='Саратов'))$('#city').value='Саратов';
   shops();
   for(const id of ['pantry','exclude','methods']){
@@ -110,7 +243,18 @@ async function init(){
   }
   show(0);
 }
-$('#city').onchange=()=>{shops();summary();};
+$('#city').oninput=()=>{if(data)shops();};
+$('#byAddress').onchange=()=>shops(null,points);
+$('#addresses').onchange=e=>{
+  const el=e.target;
+  const chain=el.dataset.chain;
+  if(!chain)return;
+  if(el.checked){
+    if(points.length>=10){el.checked=false;$('#error').textContent='Можно выбрать до 10 точек.';return;}
+    points.push({chain,address:el.value,prices:{}});
+  }else points=points.filter(p=>p.chain!==chain||p.address!==el.value);
+  displayPoints();
+};
 $('#questions').oninput=summary;
 $('#questions').onchange=summary;
 $('#questions').addEventListener('invalid',e=>{
@@ -122,6 +266,7 @@ $('#questions').onsubmit=async e=>{
   e.preventDefault();
   const p=params();
   $('#error').textContent='';
+  if(!p.store){$('#error').textContent='Выберите город и хотя бы один магазин.';return;}
   if(step===2&&!p.slots.length){$('#error').textContent='Отметьте хотя бы один приём пищи.';return;}
   if(step===3 && p.minKcal!==null && p.maxKcal!==null && p.minKcal>p.maxKcal){
     $('#error').textContent='Минимум калорий превышает максимум.';return;
@@ -142,40 +287,68 @@ $('#questions').onsubmit=async e=>{
 function nutrition(n){
   return Math.round(n.kcal)+' ккал · Б '+Math.round(n.protein)+' · Ж '+Math.round(n.fat)+' · У '+Math.round(n.carbs)+' г';
 }
-function dish(d,people=1){
-  return '<details><summary><span class="over">'+meals[d.slot]+' · '+d.minutes+' мин</span>'+esc(d.name)+
-    '<small>'+nutrition(d.macros)+' на порцию</small></summary><p>'+d.methods.map(m=>equipment[m]).join(' / ')+
-    '</p><ul>'+d.parts.map(x=>'<li>'+esc(x.food.name)+' — '+x.amount*people+' '+x.food.unit+'</li>').join('')+
-    '</ul><strong>Как приготовить</strong><ol>'+d.instructions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(d.source?'<a target="_blank" rel="noopener" href="https://www.russianfood.com/recipes/recipe.php?rid='+d.source+'">Основа рецепта · RussianFood</a>':'')+'</details>';
+function instructions(steps,images=[]){
+  return '<ol class="recipeSteps">'+steps.map((step,i)=>'<li>'+
+    (images[i]?photo(images[i]):'')+'<div><strong>Шаг '+(i+1)+'</strong><p>'+esc(step)+'</p></div></li>').join('')+'</ol>';
 }
+function dish(d,people=1){
+  const meat=d.parts.filter(x=>x.food.meat).map(x=>esc(x.food.name)+' · '+x.amount+' г на человека').join(', ');
+  return '<details><summary><span class="over">'+meals[d.slot]+' · '+d.minutes+' мин</span>'+esc(d.name)+
+    (meat?'<small class="over">'+meat+'</small>':'')+
+    '<small>'+nutrition(d.macros)+' на порцию</small><span class="link">Пошаговый рецепт · '+d.instructions.length+' '+(d.instructions.length===1?'шаг':d.instructions.length<5?'шага':'шагов')+'</span></summary><p>'+d.methods.map(m=>equipment[m]).join(' / ')+
+    '</p><ul>'+d.parts.map(x=>'<li>'+esc(x.food.name)+' — '+x.amount*people+' '+x.food.unit+'</li>').join('')+
+    '</ul><strong>Как приготовить</strong>'+instructions(d.instructions)+
+    (d.source?'<button type="button" class="link" data-recipe="'+d.source+'">Пошаговый фоторецепт · RussianFood</button>':'')+'</details>';
+}
+document.addEventListener('click',async e=>{
+  const button=e.target.closest('[data-recipe]');
+  if(!button)return;
+  button.disabled=true;
+  try{
+    const recipe=await api('ideas/'+button.dataset.recipe);
+    button.insertAdjacentHTML('afterend','<h3>'+esc(recipe.title)+'</h3><small>Оригинальный рецепт. Порции и состав могут отличаться.</small>'+
+      instructions(recipe.steps,recipe.images)+'<a href="'+esc(recipe.url)+'" target="_blank" rel="noopener">Оригинал на RussianFood</a>');
+    button.remove();
+  }catch{
+    button.textContent='Фото недоступны · Повторить';
+    button.disabled=false;
+  }
+});
 const when=s=>new Date(s).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
 const dateText=s=>s.split('-').reverse().join('.');
 const food=k=>data.foods.find(f=>f.key===k);
 const photo=url=>url?'<img loading="lazy" referrerpolicy="no-referrer" class="thumb" alt="" src="'+esc(url)+'">':'';
 document.addEventListener('error',e=>{if(e.target.matches?.('img.thumb'))e.target.hidden=true;},true);
-const productLink=o=>'<a target="_blank" rel="noopener" href="'+esc(o.url)+'">'+esc(o.label)+' ↗</a>'+(o.card?' · По карте':'');
+const productLink=o=>o.url?'<a target="_blank" rel="noopener" href="'+esc(o.url)+'">'+esc(o.label)+' ↗</a>'+(o.card?' · По карте':''):esc(o.label);
+function rate(o){
+  const u=food(o.key).unit;
+  return o.weighed?o.price:o.price*(u==='г'||u==='мл'?1000:1)/o.size;
+}
 function unitPrice(o){
   const u=food(o.key).unit;
-  return rub(o.price*(u==='шт'?1:1000)/o.size)+' / '+(u==='г'?'кг':u==='мл'?'л':'шт');
+  return rub(rate(o))+' / '+(u==='г'?'кг':u==='мл'?'л':u);
 }
 function amount({pack:o,count}){
   return o.weighed?count+' г × '+rub(o.price)+'/кг':
     count+' уп. × '+o.size+' '+food(o.key).unit+' по '+rub(o.price);
 }
 function compare(r,p){
-  const stores=Object.keys(r.byStore);
+  const stores=r.sources.map(s=>s.name);
   if(stores.length<2||!r.best.basket.length)return '';
   const best=Math.min(...Object.values(r.comparison));
   const cell=(n,min)=>n==null?'<td class="na">—</td>':'<td class="'+(n===min?'low':'')+'">'+rub(n)+'</td>';
   return '<div class="compare"><h2>Где выгоднее</h2><small>Стоимость нужного количества на '+daysText(p.days)+
     '. Для каждого продукта берём самые выгодные фасовки магазина. Выбранные вручную марки здесь не фиксируются. Прочерк означает, что цену не удалось подтвердить.</small>'+
+    (p.commonBasket?'<small>Меню подобрано из товаров, на которые у ответивших магазинов есть цены.</small>':
+      Object.keys(r.byStore).length>1&&Object.keys(r.comparison).length<Object.keys(r.byStore).length?
+        '<button class="ghost" id="commonBasket">Подобрать общую корзину</button>':'')+
     '<div class="scroll"><table><thead><tr><th>Продукты</th>'+stores.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+
     r.best.basket.map(line=>{
-      const f=food(line.key), values=stores.map(s=>r.byStore[s][line.key]);
+      const f=food(line.key), values=stores.map(s=>r.byStore[s]?.[line.key]);
       const low=Math.min(...values.filter(v=>v!=null));
       return '<tr><th>'+esc(f.name)+' <small>'+line.required+' '+f.unit+'</small></th>'+values.map(v=>cell(v,low)).join('')+'</tr>';
     }).join('')+'</tbody><tfoot><tr><th>Вся корзина</th>'+stores.map(s=>r.comparison[s]==null?
-      '<td class="na">Нет цен · '+Object.values(r.byStore[s]).filter(x=>x==null).length+'</td>':cell(r.comparison[s],best)).join('')+'</tr></tfoot></table></div></div>';
+      '<td class="na">'+(r.byStore[s]?'Нет цен · '+Object.values(r.byStore[s]).filter(x=>x==null).length:'Нет подтверждённых цен')+'</td>':cell(r.comparison[s],best)).join('')+'</tr></tfoot></table></div></div>';
 }
 function render(r,p,saved=false){
   const {best,shortfall,sources}=r, cycle=best.cycle;
@@ -194,9 +367,9 @@ function render(r,p,saved=false){
     (shortfall?'<p class="error">Корзина дороже бюджета на '+rub(shortfall)+'. Лимит '+rub(p.budget)+'.</p>':
       p.budget!==null?'<p>Остаток бюджета '+rub(p.budget-best.cost)+'</p>':'')+
     '<small>'+(p.useCard?'С учётом карты Магнит':'Без цен по карте')+'. Цена весовых продуктов зависит от фактического веса. Проверьте наличие перед покупкой.</small>'+
-    sources.map(s=>'<small class="'+(s.stale||s.unavailable?'error':'')+'">'+esc(s.name)+' · '+(s.unavailable?'витрина недоступна, пропущена':(s.date?'ShopoClick по городу за '+dateText(s.date):'magnit.ru')+' · '+(s.stale?'последняя успешная выгрузка ':'проверено ')+when(s.checkedAt))+'</small>').join('')+
+    sources.map((s,i)=>'<small class="'+(s.stale||s.unavailable?'error':'')+'">'+esc(s.name)+' · '+(s.unavailable?'нет подтверждённых цен':Object.keys(p.points?.[i]?.prices??{}).length?'ваши цены':(s.date?'ShopoClick по городу за '+dateText(s.date):'magnit.ru')+' · '+(s.stale?'последняя успешная выгрузка ':'проверено ')+when(s.checkedAt))+'</small>').join('')+
     '<div class="results"><div><h2>Меню</h2><small>КБЖУ примерные на человека. Продукты на '+p.people+' чел. Откройте блюдо, чтобы увидеть шаги.</small>'+
-    cycle.map((day,i)=>'<h3>'+(cycle.length===1?p.days===1?'На день':'Каждый день':i?'Чётные дни':'Нечётные дни')+'</h3><span class="over">'+nutrition(day.total)+'</span>'+
+    cycle.map((day,i)=>'<h3>'+(p.daily?'День '+(i+1):cycle.length===1?p.days===1?'На день':'Каждый день':i?'Чётные дни':'Нечётные дни')+'</h3><span class="over">'+nutrition(day.total)+'</span>'+
       day.meals.map((d,j)=>'<div class="meal">'+dish(d,p.people)+(swapList(i,j).length?'<button class="link" data-swap="'+i+','+j+'">Заменить блюдо · '+swapList(i,j).length+'</button>':'<small>Нет замены с этими условиями</small>')+'</div>').join('')).join('')+
     '</div><div><h2>Список покупок</h2><small>На весь срок, без масла, соли, перца и ваших запасов.</small>'+
     (lines.map((b,i)=>{
@@ -224,6 +397,7 @@ function render(r,p,saved=false){
       modal.close();render(updated,request);scrollTo(0,y);
     }catch(err){popup('<h2>Не удалось пересчитать</h2><p>'+esc(err.message)+'</p><small>Предыдущий рацион сохранён на экране. Если товара больше нет, пересоберите меню через «Изменить».</small>');}
   }
+  if($('#commonBasket'))$('#commonBasket').onclick=()=>recalc({...p,commonBasket:true,fixedMenu:null,products:null});
   $('#save').onclick=async()=>{
     if(saved)return recalc(exact);
     if(!member.email)return account();
@@ -289,7 +463,7 @@ async function ideas(){
       try{
         const recipe=await api('ideas/'+list[i].id);
         body.innerHTML='<ul>'+recipe.ingredients.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
-          '<ol>'+recipe.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+'<a href="'+esc(recipe.url)+'" target="_blank" rel="noopener">Оригинал на RussianFood</a>';
+          instructions(recipe.steps,recipe.images)+'<a href="'+esc(recipe.url)+'" target="_blank" rel="noopener">Оригинал на RussianFood</a>';
         el.dataset.loaded='1';
       }catch(e){body.textContent=e.message;}
     });
@@ -335,14 +509,22 @@ $('#prices').onclick=async()=>{
   popup('<h2>Товары и цены</h2><p>Проверяем витрины. Первая загрузка может занять несколько минут. Можно закрыть окно и продолжить анкету.</p>');
   const loading=content.firstChild;
   try {
-    const shelves=await api('prices?'+new URLSearchParams({city:p.city,store:p.store}));
+    const shelves=p.points?await api('point-prices',p):await api('prices?'+new URLSearchParams({city:p.city,store:p.store}));
     if(content.firstChild!==loading)return;
     const items=shelves.flatMap(s=>s.offers).filter(o=>!o.card||p.useCard);
+    const rows=data.foods.filter(f=>items.some(o=>o.key===f.key));
+    const prices=p.points&&shelves.length>1?'<div class="scroll"><table><thead><tr><th>Товар</th>'+
+      shelves.map(s=>'<th>'+esc(s.unavailable??s.offers[0].store)+'</th>').join('')+'</tr></thead><tbody>'+
+      rows.map(f=>{
+        const best=shelves.map(s=>s.offers.filter(o=>o.key===f.key&&(!o.card||p.useCard)).sort((a,b)=>rate(a)-rate(b))[0]);
+        const low=Math.min(...best.filter(Boolean).map(rate));
+        return '<tr><th>'+esc(f.name)+'</th>'+best.map(o=>o?'<td class="'+(rate(o)===low?'low':'')+'">'+unitPrice(o)+'</td>':'<td>—</td>').join('')+'</tr>';
+      }).join('')+'</tbody></table></div>':'';
     content.innerHTML='<h2>Товары и цены</h2>'+shelves.map(s=>s.unavailable?'<small>'+esc(s.unavailable)+' · нет ответа</small>':
       '<small>'+esc(s.offers[0].store)+' · '+s.offers.filter(o=>!o.card||p.useCard).length+' товаров · '+(s.stale?'последняя выгрузка ':'')+
       when(s.checkedAt)+(s.offers[0].sourceDate?' · по городу за '+dateText(s.offers[0].sourceDate):'')+'</small>').join('')+
-      data.foods.map(f=>{
-        const offers=items.filter(o=>o.key===f.key).sort((a,b)=>a.price/a.size-b.price/b.size);
+      prices+rows.map(f=>{
+        const offers=items.filter(o=>o.key===f.key).sort((a,b)=>rate(a)-rate(b));
         return offers.length?'<details><summary>'+esc(f.name)+' · '+offers.length+'<small>от '+unitPrice(offers[0])+'</small></summary>'+
           offers.map(o=>'<div class="buy">'+photo(o.image)+'<span>'+productLink(o)+'<small>'+esc(o.store)+' · '+unitPrice(o)+'</small></span><b>'+rub(o.price)+'<small>'+(o.weighed?'за кг':o.size+' '+f.unit)+'</small></b></div>').join('')+'</details>':'';
       }).join('');
