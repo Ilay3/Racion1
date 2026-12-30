@@ -16,6 +16,50 @@ namespace Racion.Tests;
 public class AccountTests
 {
     [Fact]
+    public async Task AuthLimitAndRecipeBounds()
+    {
+        using var db=new SqliteConnection("Data Source=:memory:");
+        await db.OpenAsync();
+        await using var factory=new WebApplicationFactory<Program>().WithWebHostBuilder(b=>b.ConfigureServices(s=>{
+            s.RemoveAll<DbContextOptions<Accounts>>();
+            s.AddDbContext<Accounts>(o=>o.UseSqlite(db));
+        }));
+        using var http=factory.CreateClient();
+        http.DefaultRequestHeaders.Add("X-Racion","1");
+        foreach(var page in new[]{0,1001})
+            Assert.Equal(HttpStatusCode.BadRequest,(await http.GetAsync("/api/ideas?page="+page)).StatusCode);
+        var invalid=new Credentials("not-an-address","bad");
+        for(int i=0;i<8;i++)
+            Assert.Equal(HttpStatusCode.BadRequest,(await http.PostAsJsonAsync("/api/auth/login",invalid)).StatusCode);
+        var denied=await http.PostAsJsonAsync("/api/auth/login",invalid);
+        Assert.Equal(HttpStatusCode.TooManyRequests,denied.StatusCode);
+        Assert.NotNull(denied.Headers.RetryAfter);
+        Assert.True((await http.GetAsync("/api/me")).IsSuccessStatusCode);
+    }
+
+    [Fact]
+    public async Task PublicModeRequiresChallenge()
+    {
+        using var db=new SqliteConnection("Data Source=:memory:");
+        await db.OpenAsync();
+        await using var factory=new WebApplicationFactory<Program>().WithWebHostBuilder(b=>{
+            b.UseSetting("Protection:Public","true").UseSetting("Protection:SiteKey","public-demo")
+                .UseSetting("Protection:Secret","test-secret").UseSetting("Protection:Hostname","localhost");
+            b.ConfigureServices(s=>{
+                s.RemoveAll<DbContextOptions<Accounts>>();
+                s.AddDbContext<Accounts>(o=>o.UseSqlite(db));
+            });
+        });
+        using var http=factory.CreateClient(new(){BaseAddress=new Uri("https://localhost")});
+        var r=await http.GetAsync("/api/config");
+        Assert.Equal(428,(int)r.StatusCode);
+        var body=await r.Content.ReadAsStringAsync();
+        Assert.Contains("public-demo",body);
+        Assert.DoesNotContain("test-secret",body);
+        Assert.True((await http.GetAsync("/api/me")).IsSuccessStatusCode);
+    }
+
+    [Fact]
     public async Task IsolatedRegistrationAndLogin()
     {
         using var db = new SqliteConnection("Data Source=:memory:");
@@ -51,5 +95,7 @@ public class AccountTests
         (await http.PostAsync("/api/logout",null)).EnsureSuccessStatusCode();
         (await http.PostAsJsonAsync("/api/auth/login",input)).EnsureSuccessStatusCode();
         Assert.Equal(733,(await http.GetFromJsonAsync<JsonElement>("/api/saved/"+plan.Id)).GetProperty("cost").GetInt32());
+        (await http.PostAsync("/api/saved/"+plan.Id+"/remove",null)).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.NotFound,(await http.GetAsync("/api/saved/"+plan.Id)).StatusCode);
     }
 }

@@ -25,9 +25,10 @@ public sealed class RussianFoodClient(HttpClient http)
     }
 
     // Принимаем только числовой rid. Пользователь не может подставить произвольный URL.
-    public async Task<Preview[]> List(CancellationToken ct)
+    public async Task<Preview[]> List(CancellationToken ct,int page=1)
     {
-        var doc = await Load("bytype/?fid=99", ct);
+        if(page is <1 or >1000)throw new ArgumentOutOfRangeException(nameof(page));
+        var doc = await Load(page==1?"bytype/?fid=99":$"bytype/?fid=99&page={page}", ct);
         var ids = doc.DocumentNode.Descendants("a")
             .Select(a => (Title: a.Descendants("img").FirstOrDefault()?.GetAttributeValue("title",""), 
                 Image:Photo(a.Descendants("img").FirstOrDefault()),Match: Regex.Match(a.GetAttributeValue("href", ""), @"^/recipes/recipe\.php\?rid=(\d{1,8})$")))

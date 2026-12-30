@@ -1,0 +1,2027 @@
+[
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4922362,
+  "lon": 46.1627677,
+  "address": "улица Колотилова, 30А",
+  "ref": "node/345519143",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4784951,
+  "lon": 45.9040785,
+  "address": "",
+  "ref": "node/346259887"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5449739,
+  "lon": 45.9972104,
+  "address": "Большая Садовая улица, 192/208",
+  "ref": "node/524107532",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5366362,
+  "lon": 45.9862769,
+  "address": "Большая Садовая улица, 149А",
+  "ref": "node/615217654",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5011164,
+  "lon": 46.1273804,
+  "address": "площадь Свободы, 3А",
+  "ref": "node/635975351",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5084602,
+  "lon": 45.9377698,
+  "address": "Огородная улица, 149",
+  "ref": "node/738227013",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4828147,
+  "lon": 46.0999212,
+  "address": "Тракторная улица, 2",
+  "ref": "node/761144806"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5431991,
+  "lon": 46.0214217,
+  "address": "улица Рахова, 186",
+  "ref": "node/846543803",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5183757,
+  "lon": 45.9896452,
+  "address": "Дегтярная улица, 28",
+  "ref": "node/927165834",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5267321,
+  "lon": 46.0463048,
+  "address": "улица Чернышевского, 158",
+  "ref": "node/927188354",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5219552,
+  "lon": 46.0040141,
+  "address": "улица Рахова, 11",
+  "ref": "node/1020375810",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5229284,
+  "lon": 46.0186851,
+  "address": "Вольская улица, 21/27",
+  "ref": "node/1036135116",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4956592,
+  "lon": 46.1147597,
+  "address": "",
+  "ref": "node/1055500927"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4852014,
+  "lon": 46.1316238,
+  "address": "Полиграфическая улица, 81",
+  "ref": "node/1057678634",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5184941,
+  "lon": 46.0056035,
+  "address": "2-я Садовая улица, 9",
+  "ref": "node/1063532788",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5085922,
+  "lon": 45.9811925,
+  "address": "улица Чернышевского, 4",
+  "ref": "node/1069250000",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.491304,
+  "lon": 45.919206,
+  "address": "Крымская улица, 34А",
+  "ref": "node/1072877845",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4898559,
+  "lon": 45.9221485,
+  "address": "",
+  "ref": "node/1072877997"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5347767,
+  "lon": 46.0128336,
+  "address": "улица Вавилова, 8/26а",
+  "ref": "node/1076643596",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5409579,
+  "lon": 46.0255959,
+  "address": "улица Чапаева, 99/109",
+  "ref": "node/1076722654",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4778614,
+  "lon": 45.9042771,
+  "address": "",
+  "ref": "node/1077408286"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5247706,
+  "lon": 46.0082118,
+  "address": "улица Рахова, 53",
+  "ref": "node/1094527576",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.568369,
+  "lon": 45.977968,
+  "address": "Тверская улица, 35",
+  "ref": "node/1141984646",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5778097,
+  "lon": 45.9623551,
+  "address": "Одесская улица, 9",
+  "ref": "node/1141990632",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5766697,
+  "lon": 45.9576021,
+  "address": "",
+  "ref": "node/1142404139"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4937049,
+  "lon": 45.9413029,
+  "address": "Кавказский проезд, 6Б",
+  "ref": "node/1172135287",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4923534,
+  "lon": 46.110821,
+  "address": "",
+  "ref": "node/1194049560"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4913181,
+  "lon": 46.1160018,
+  "address": "",
+  "ref": "node/1194478804"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4732309,
+  "lon": 46.1387575,
+  "address": "Полтавская улица, 7Б",
+  "ref": "node/1242054509",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5013088,
+  "lon": 46.1660222,
+  "address": "Студенческая улица, 62",
+  "ref": "node/1250149185",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5284896,
+  "lon": 46.0441378,
+  "address": "Волжская улица, 2/10",
+  "ref": "node/1290240681",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5356643,
+  "lon": 46.0041522,
+  "address": "",
+  "ref": "node/1324672407"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.480051,
+  "lon": 46.1281754,
+  "address": "",
+  "ref": "node/1376585315"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4779425,
+  "lon": 46.1359822,
+  "address": "",
+  "ref": "node/1376585317"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4815924,
+  "lon": 46.1273045,
+  "address": "Степная улица, 130",
+  "ref": "node/1400942681",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5300004,
+  "lon": 45.9897466,
+  "address": "улица Степана Разина, 13/31",
+  "ref": "node/1411858206",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4710922,
+  "lon": 46.1117706,
+  "address": "",
+  "ref": "node/1493428120"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4905204,
+  "lon": 45.9207915,
+  "address": "Крымская улица, 32",
+  "ref": "node/1494219347",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5984653,
+  "lon": 45.9223438,
+  "address": "2-й Московский проезд, 6",
+  "ref": "node/1871178496"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5613331,
+  "lon": 45.9925583,
+  "address": "проспект 50 лет Октября, 17",
+  "ref": "node/1934939267",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.476696,
+  "lon": 46.162795,
+  "address": "улица Энгельс-1, 57",
+  "ref": "node/2017908136",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5009503,
+  "lon": 46.1672972,
+  "address": "улица Маршала Василевского А.М., 19",
+  "ref": "node/2017908138",
+  "building": true
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.4921557,
+  "lon": 46.1199966,
+  "address": "",
+  "ref": "node/2023920619"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.482229,
+  "lon": 46.1350475,
+  "address": "улица 148-й Черниговской Дивизии, 4А",
+  "ref": "node/2039111266",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.558426,
+  "lon": 46.0223098,
+  "address": "1-й Магнитный проезд, 2",
+  "ref": "node/2046036787",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4884585,
+  "lon": 46.1013609,
+  "address": "Лесозаводская улица, 62",
+  "ref": "node/2050456315"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.523676,
+  "lon": 45.9809805,
+  "address": "Политехническая улица, 74/82",
+  "ref": "node/2065177094",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4820669,
+  "lon": 46.1310598,
+  "address": "проспект Ф.Энгельса, 11",
+  "ref": "node/2069789802",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5274473,
+  "lon": 46.0208412,
+  "address": "улица Мичурина, 55/61",
+  "ref": "node/2169469556",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5846984,
+  "lon": 45.9795398,
+  "address": "Ипподромная улица, 15",
+  "ref": "node/2278298498",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5939291,
+  "lon": 45.9641067,
+  "address": "",
+  "ref": "node/2278302408"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.498538,
+  "lon": 46.117977,
+  "address": "улица Льва Кассиля, 6",
+  "ref": "node/2343121771",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4761434,
+  "lon": 46.1624866,
+  "address": "улица Энгельс-1, 53",
+  "ref": "node/2362796746",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5605375,
+  "lon": 45.9958366,
+  "address": "проспект 50 лет Октября, 58",
+  "ref": "node/2383557098",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.534659,
+  "lon": 46.0386201,
+  "address": "улица Челюскинцев, 98",
+  "ref": "node/2465746996",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5352921,
+  "lon": 45.9743133,
+  "address": "2-й Детский проезд, 59",
+  "ref": "node/2475576871"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5538286,
+  "lon": 45.9989911,
+  "address": "2-й Украинский проезд, 8",
+  "ref": "node/2483284277",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4781363,
+  "lon": 46.1408753,
+  "address": "улица 148-й Черниговской Дивизии, 10",
+  "ref": "node/2487905827",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4672498,
+  "lon": 46.1163168,
+  "address": "",
+  "ref": "node/2493987611"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5846607,
+  "lon": 45.9714197,
+  "address": "улица Шехурдина, 36А",
+  "ref": "node/2624604700",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5843827,
+  "lon": 45.9718796,
+  "address": "улица Куприянова, 8",
+  "ref": "node/2624604701",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5125548,
+  "lon": 45.9543078,
+  "address": "Огородная улица, 77",
+  "ref": "node/2868251699",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.510157,
+  "lon": 45.9444804,
+  "address": "Огородная улица, 111",
+  "ref": "node/2874004874",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5131149,
+  "lon": 45.9490464,
+  "address": "Огородная улица, 89",
+  "ref": "node/2972474855",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5008654,
+  "lon": 45.9152976,
+  "address": "Миллеровская улица, 60А",
+  "ref": "node/3004605607",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5626084,
+  "lon": 45.9919947,
+  "address": "проспект 50 лет Октября, 19",
+  "ref": "node/3090802927",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.51744,
+  "lon": 46.010668,
+  "address": "",
+  "ref": "node/3138948508"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5195212,
+  "lon": 46.0145029,
+  "address": "Шелковичная улица, 4",
+  "ref": "node/3138958670",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.598277,
+  "lon": 45.969429,
+  "address": "проспект Строителей, 34Б",
+  "ref": "node/3177517555",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5909171,
+  "lon": 45.9734333,
+  "address": "",
+  "ref": "node/3177517558"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5023074,
+  "lon": 45.9420428,
+  "address": "проспект Энтузиастов, 26А",
+  "ref": "node/3184984290",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4978373,
+  "lon": 46.0950129,
+  "address": "Трудовая улица, 12/1",
+  "ref": "node/3229827698"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.469674,
+  "lon": 46.1183709,
+  "address": "",
+  "ref": "node/3320800706"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5996234,
+  "lon": 45.9085103,
+  "address": "",
+  "ref": "node/3328543395"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5888132,
+  "lon": 45.9266397,
+  "address": "Гвардейская улица, 28",
+  "ref": "node/3500987179",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5881884,
+  "lon": 45.9305919,
+  "address": "Гвардейская улица, 20",
+  "ref": "node/3500987180",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5085667,
+  "lon": 46.2038165,
+  "address": "Студенческая улица, 162А",
+  "ref": "node/3533786057",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5838082,
+  "lon": 45.9609325,
+  "address": "Международная улица, 18",
+  "ref": "node/3541612802",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5901856,
+  "lon": 45.936467,
+  "address": "Бережная улица, 10А",
+  "ref": "node/3578720896",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5833441,
+  "lon": 45.9013468,
+  "address": "Гвардейская улица, 86",
+  "ref": "node/3581270697",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5332908,
+  "lon": 46.0087382,
+  "address": "Советская улица, 98",
+  "ref": "node/3783787766",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5586698,
+  "lon": 45.995686,
+  "address": "проспект 50 лет Октября, 11",
+  "ref": "node/3787920157",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5372466,
+  "lon": 46.0168341,
+  "address": "улица имени Рахова В. Г., 159",
+  "ref": "node/3797746884",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5840093,
+  "lon": 45.9642513,
+  "address": "проспект 50 лет Октября, 107А",
+  "ref": "node/3797746905",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.533908,
+  "lon": 46.016306,
+  "address": "Мирный переулок, 17",
+  "ref": "node/3805843099",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5303453,
+  "lon": 46.0236172,
+  "address": "",
+  "ref": "node/3805843125"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5439827,
+  "lon": 46.0151169,
+  "address": "",
+  "ref": "node/3810988164"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.531571,
+  "lon": 46.0104415,
+  "address": "Советская улица, 83/89",
+  "ref": "node/3810988183",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5846166,
+  "lon": 45.9697058,
+  "address": "улица Шехурдина, 36",
+  "ref": "node/3811009653",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.528537,
+  "lon": 46.0188444,
+  "address": "",
+  "ref": "node/3815876960"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5253365,
+  "lon": 46.0116222,
+  "address": "",
+  "ref": "node/3933038133"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5728867,
+  "lon": 45.9785972,
+  "address": "проспект 50 лет Октября, 85",
+  "ref": "node/3948488360",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.548916,
+  "lon": 46.0068062,
+  "address": "Большая Садовая улица, 239",
+  "ref": "node/3948575188",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5629535,
+  "lon": 46.0288427,
+  "address": "улица Жуковского, 23",
+  "ref": "node/3962002420",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5395384,
+  "lon": 46.0420268,
+  "address": "Большая Горная улица, 157",
+  "ref": "node/3999611262",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.537085,
+  "lon": 45.9981653,
+  "address": "Аткарская улица, 42/54",
+  "ref": "node/4017470153",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5579379,
+  "lon": 45.9997519,
+  "address": "",
+  "ref": "node/4028435119"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5389744,
+  "lon": 46.0188069,
+  "address": "улица Рахова, 154",
+  "ref": "node/4039101331",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5646207,
+  "lon": 46.0214969,
+  "address": "улица Жуковского, 1",
+  "ref": "node/4039101491",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6028287,
+  "lon": 45.9809185,
+  "address": "улица Академика Антонова, 21А",
+  "ref": "node/4039101571",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.568066,
+  "lon": 45.979604,
+  "address": "",
+  "ref": "node/4061447573"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5421916,
+  "lon": 46.0170866,
+  "address": "улица Зарубина, 150",
+  "ref": "node/4062262374",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.601861,
+  "lon": 45.9726828,
+  "address": "улица Академика Антонова, 8",
+  "ref": "node/4065500741",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6024917,
+  "lon": 45.9898841,
+  "address": "",
+  "ref": "node/4067086910"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6025161,
+  "lon": 45.9895511,
+  "address": "",
+  "ref": "node/4067086911"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6072879,
+  "lon": 45.9773638,
+  "address": "улица Лебедева-Кумача, 70",
+  "ref": "node/4085623685",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5703983,
+  "lon": 46.0077229,
+  "address": "",
+  "ref": "node/4121813593"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5715741,
+  "lon": 46.0006813,
+  "address": "улица Тулайкова, 6",
+  "ref": "node/4121895894"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4649394,
+  "lon": 45.9271847,
+  "address": "Брянская улица, 7",
+  "ref": "node/4228907713",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6098254,
+  "lon": 46.0013344,
+  "address": "улица Тархова, 29А/1",
+  "ref": "node/4271933931",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5356985,
+  "lon": 46.0346232,
+  "address": "улица Кутякова, 7",
+  "ref": "node/4336899984",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5251451,
+  "lon": 46.046188,
+  "address": "набережная Космонавтов, 3",
+  "ref": "node/4546821389",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.496873,
+  "lon": 45.917602,
+  "address": "Огородная улица, 210",
+  "ref": "node/4580735693",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.47854,
+  "lon": 46.1328054,
+  "address": "",
+  "ref": "node/4694188646"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4756398,
+  "lon": 45.9234611,
+  "address": "",
+  "ref": "node/4728010992"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4763443,
+  "lon": 46.1382897,
+  "address": "улица Тельмана, 156",
+  "ref": "node/4740681622",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6075546,
+  "lon": 45.9755594,
+  "address": "",
+  "ref": "node/4821335355"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4798875,
+  "lon": 46.1479678,
+  "address": "улица Марины Расковой, 8/1",
+  "ref": "node/4859927923",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5825733,
+  "lon": 45.9537774,
+  "address": "",
+  "ref": "node/4867857918"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5088825,
+  "lon": 45.9528756,
+  "address": "",
+  "ref": "node/4983141922"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.506358,
+  "lon": 45.9503313,
+  "address": "",
+  "ref": "node/4983162621"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4893425,
+  "lon": 45.9298767,
+  "address": "проспект Энтузиастов, 60",
+  "ref": "node/5005071580",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5727238,
+  "lon": 46.0700539,
+  "address": "Усть-Курдюмская улица, 9",
+  "ref": "node/5310756757",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5785664,
+  "lon": 45.9628969,
+  "address": "Одесская улица, 20",
+  "ref": "node/5554795894",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5270041,
+  "lon": 46.0068882,
+  "address": "",
+  "ref": "node/5632930422"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4794008,
+  "lon": 46.1400863,
+  "address": "",
+  "ref": "node/6143191485"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5238375,
+  "lon": 46.0314361,
+  "address": "улица Радищева, 4/6",
+  "ref": "node/6229570609",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5624734,
+  "lon": 46.0279059,
+  "address": "",
+  "ref": "node/6235786550"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5819857,
+  "lon": 46.0690721,
+  "address": "улица Братьев Никитиных, 20",
+  "ref": "node/6425104009",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5811743,
+  "lon": 46.0717076,
+  "address": "улица Братьев Никитиных, 14В",
+  "ref": "node/6425104015",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.544274,
+  "lon": 45.9958037,
+  "address": "",
+  "ref": "node/6592782086"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5782463,
+  "lon": 45.898996,
+  "address": "1-я Зеленогорская улица, 2Д",
+  "ref": "node/6635065600",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4898477,
+  "lon": 45.9216164,
+  "address": "Крымская улица, 28",
+  "ref": "node/6655180014",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5812524,
+  "lon": 45.9596662,
+  "address": "улица Мира, 20В",
+  "ref": "node/6666745313",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4922068,
+  "lon": 46.1184699,
+  "address": "",
+  "ref": "node/7197074699"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5093713,
+  "lon": 45.9835791,
+  "address": "улица Чернышевского, 6",
+  "ref": "node/7599635032",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5328805,
+  "lon": 46.0612267,
+  "address": "улица Чернышевского, 220",
+  "ref": "node/7709440538",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4795605,
+  "lon": 46.1566088,
+  "address": "",
+  "ref": "node/8520929875"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5614495,
+  "lon": 45.9903246,
+  "address": "Наумовская улица, 28",
+  "ref": "node/9000431481"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5138626,
+  "lon": 46.2315178,
+  "address": "Шоссейная улица, 14",
+  "ref": "node/9104038663",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5931851,
+  "lon": 45.9407542,
+  "address": "Московское шоссе, 1А",
+  "ref": "node/9654711017"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4994971,
+  "lon": 46.084728,
+  "address": "Короткая улица, 2",
+  "ref": "node/9671196917",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5702739,
+  "lon": 46.024501,
+  "address": "улица Танкистов, 84",
+  "ref": "node/9771971007",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5753222,
+  "lon": 45.9659617,
+  "address": "Лунная улица, 43",
+  "ref": "node/9802616118",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5023644,
+  "lon": 46.1106809,
+  "address": "",
+  "ref": "node/10143313817"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5289515,
+  "lon": 45.9853892,
+  "address": "1-й проезд Степана Разина, 3/7",
+  "ref": "node/10292674025",
+  "building": true
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.4783502,
+  "lon": 46.1645012,
+  "address": "",
+  "ref": "node/10604016443"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5349863,
+  "lon": 46.0105273,
+  "address": "улица Вавилова, 38",
+  "ref": "node/10633667705",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.532726,
+  "lon": 46.0167235,
+  "address": "Мирный переулок, 11/13",
+  "ref": "node/10649073010"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5349862,
+  "lon": 46.0105273,
+  "address": "улица Вавилова, 38",
+  "ref": "node/10649102405",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5858664,
+  "lon": 46.0274438,
+  "address": "Плодородная улица, 36А",
+  "ref": "node/10861623576",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6024126,
+  "lon": 45.9998405,
+  "address": "улица Академика Антонова, 35Б",
+  "ref": "node/10931492142",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.552906,
+  "lon": 46.0550016,
+  "address": "2-й Соколовогорский проезд, 11",
+  "ref": "node/11054866344",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5672212,
+  "lon": 46.0097289,
+  "address": "",
+  "ref": "node/11099152582"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5563532,
+  "lon": 46.0519382,
+  "address": "",
+  "ref": "node/11124745005"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5011018,
+  "lon": 46.0947877,
+  "address": "",
+  "ref": "node/11132546092"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5232863,
+  "lon": 46.0189,
+  "address": "Вольская улица, 29",
+  "ref": "node/11302107546",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5291458,
+  "lon": 46.0485667,
+  "address": "улица Мичурина, 182/20",
+  "ref": "node/11313898069",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5990266,
+  "lon": 45.9625659,
+  "address": "улица Ломоносова, 9",
+  "ref": "node/11494710463",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.609102,
+  "lon": 46.021677,
+  "address": "улица Тархова, 49",
+  "ref": "node/11536162934",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5260982,
+  "lon": 46.0190975,
+  "address": "Рабочая улица, 28/30",
+  "ref": "node/11556671233",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4974149,
+  "lon": 45.9338244,
+  "address": "проспект Энтузиастов, 48",
+  "ref": "node/11557194419",
+  "building": true
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.5424251,
+  "lon": 46.0173646,
+  "address": "улица Зарубина, 150",
+  "ref": "node/11588931333",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5414734,
+  "lon": 45.970159,
+  "address": "Шелковичная улица, 186 к2",
+  "ref": "node/11847206297",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6131567,
+  "lon": 46.0181842,
+  "address": "",
+  "ref": "node/12057552870"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4718642,
+  "lon": 46.1148075,
+  "address": "Золотовская улица, 103",
+  "ref": "node/12278147545"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.486156,
+  "lon": 46.1604836,
+  "address": "улица Колотилова, 86",
+  "ref": "node/12560793626"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.49759,
+  "lon": 46.1290968,
+  "address": "улица Пушкина, 31А",
+  "ref": "node/12560865628",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4976504,
+  "lon": 46.1431063,
+  "address": "Телеграфная улица, 88А",
+  "ref": "node/12561085309"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5013924,
+  "lon": 46.126032,
+  "address": "",
+  "ref": "node/12561085327"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6001226,
+  "lon": 46.0067568,
+  "address": "",
+  "ref": "node/12848271496"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4971767,
+  "lon": 46.1148961,
+  "address": "",
+  "ref": "node/13142528689"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5303849,
+  "lon": 46.0549355,
+  "address": "улица Чернышевского, 223/231",
+  "ref": "node/13142579611",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.532564,
+  "lon": 46.059715,
+  "address": "улица Чернышевского, 239",
+  "ref": "node/13142579621",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5297053,
+  "lon": 45.9869269,
+  "address": "",
+  "ref": "node/13142579670"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5258843,
+  "lon": 46.011168,
+  "address": "улица Рахова, 44/54",
+  "ref": "node/13142579695",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.542826,
+  "lon": 45.9707592,
+  "address": "Шелковичная улица, 186 к8",
+  "ref": "node/13142579737",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5284324,
+  "lon": 46.0436633,
+  "address": "",
+  "ref": "node/13142579741"
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.5232928,
+  "lon": 46.0320971,
+  "address": "улица Чернышевского, 153",
+  "ref": "node/13142579755",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5303574,
+  "lon": 46.0317206,
+  "address": "проспект Столыпина, 11",
+  "ref": "node/13142579770",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5413661,
+  "lon": 46.0120221,
+  "address": "Астраханская улица, 87",
+  "ref": "node/13142579795",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5008873,
+  "lon": 46.1181041,
+  "address": "",
+  "ref": "node/13142579802"
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.5613016,
+  "lon": 45.9908255,
+  "address": "Алексеевская улица, 5",
+  "ref": "node/13256146989",
+  "building": true
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.5682873,
+  "lon": 45.9789731,
+  "address": "Тверская улица, 26А",
+  "ref": "node/13277375927",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5630909,
+  "lon": 45.9828224,
+  "address": "улица Суворова, 15",
+  "ref": "node/13347824851",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.611901,
+  "lon": 46.0140704,
+  "address": "",
+  "ref": "node/13382063653"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6119711,
+  "lon": 46.0134404,
+  "address": "",
+  "ref": "node/13388092626"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4464833,
+  "lon": 46.0769096,
+  "address": "Волжский проспект, 70",
+  "ref": "node/13401243526",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4461507,
+  "lon": 46.0764134,
+  "address": "Волжский проспект, 71",
+  "ref": "node/13401243527",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6005313,
+  "lon": 46.0216606,
+  "address": "",
+  "ref": "node/13414008895"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6008057,
+  "lon": 46.0205587,
+  "address": "",
+  "ref": "node/13414008896"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6064088,
+  "lon": 46.0105728,
+  "address": "улица имени Оржевского В. И., 7",
+  "ref": "node/13428123261",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6063696,
+  "lon": 46.0118883,
+  "address": "улица имени Оржевского В. И., 7",
+  "ref": "node/13428123262",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5955291,
+  "lon": 45.9696162,
+  "address": "1-й проезд Строителей, 2Б",
+  "ref": "node/13434695301",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.603274,
+  "lon": 46.0165957,
+  "address": "улица имени Лисина С. П., 7А",
+  "ref": "node/13444795722",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5552005,
+  "lon": 46.0361879,
+  "address": "",
+  "ref": "node/13459716616"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6032314,
+  "lon": 46.0181939,
+  "address": "улица имени Лисина С. П., 7",
+  "ref": "node/13460878599",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6148939,
+  "lon": 45.9730817,
+  "address": "",
+  "ref": "node/13521110717"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6069069,
+  "lon": 46.0077681,
+  "address": "улица Мамонтовой, 6",
+  "ref": "node/13536496519",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5033104,
+  "lon": 45.9533941,
+  "address": "улица Орджоникидзе, 13/2",
+  "ref": "node/13536606862",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5024456,
+  "lon": 45.9584025,
+  "address": "улица Орджоникидзе, 12В",
+  "ref": "node/13536778796"
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.5055178,
+  "lon": 45.9514938,
+  "address": "проспект Энтузиастов, 18А",
+  "ref": "node/13536823626",
+  "building": true
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.5139398,
+  "lon": 46.2318554,
+  "address": "",
+  "ref": "node/13668393205"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5045716,
+  "lon": 46.1594325,
+  "address": "Пристанская улица, 85",
+  "ref": "node/13668398314"
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.5020664,
+  "lon": 46.1661532,
+  "address": "Студенческая улица, 95",
+  "ref": "node/13668402732"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5573154,
+  "lon": 46.0209625,
+  "address": "улица Танкистов, 56/137",
+  "ref": "node/13687882001",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4747825,
+  "lon": 45.9204255,
+  "address": "улица Азина, 22Б",
+  "ref": "node/13970327001"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4957992,
+  "lon": 45.9475552,
+  "address": "",
+  "ref": "node/14009844923"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6026716,
+  "lon": 46.152674,
+  "address": "Курдюмская улица, 23В",
+  "ref": "node/14028560198",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6027549,
+  "lon": 46.1529073,
+  "address": "Курдюмская улица, 23А с1",
+  "ref": "node/14028560199",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4712578,
+  "lon": 46.1112475,
+  "address": "2-й микрорайон, 28",
+  "ref": "node/14128937201"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4744181,
+  "lon": 46.119614,
+  "address": "проспект Фридриха Энгельса, 95А",
+  "ref": "node/14128937202"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4712316,
+  "lon": 46.1111819,
+  "address": "2-й микрорайон, 28",
+  "ref": "node/14128942001"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5346771,
+  "lon": 45.9998896,
+  "address": "Рабочая улица, 122",
+  "ref": "node/14201892683",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5843799,
+  "lon": 46.1286736,
+  "address": "Розовая улица, 13",
+  "ref": "node/14231678669",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4924063,
+  "lon": 46.1231421,
+  "address": "улица Маяковского, 44",
+  "ref": "node/14383647559",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.517881,
+  "lon": 46.0148803,
+  "address": "улица Чернышевского, 94/1А",
+  "ref": "node/14507789001"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5068683,
+  "lon": 45.9772633,
+  "address": "",
+  "ref": "node/14516247142"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5103683,
+  "lon": 45.9847861,
+  "address": "улица Чернышевского, 19",
+  "ref": "node/14516247144",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5122134,
+  "lon": 45.9914226,
+  "address": "улица Чернышевского, 57А",
+  "ref": "node/14516247146",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5146919,
+  "lon": 45.9643514,
+  "address": "Огородная улица, 18",
+  "ref": "node/14516262611",
+  "building": true
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5139059,
+  "lon": 45.9642043,
+  "address": "2-я Пионерская улица, 18",
+  "ref": "node/14516262612",
+  "building": true
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6113013,
+  "lon": 45.9972758,
+  "address": "улица Уфимцева, 6А",
+  "ref": "way/86581271"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5250963,
+  "lon": 45.9768713,
+  "address": "улица Клочкова, 18",
+  "ref": "way/90335183"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4800759,
+  "lon": 45.891348,
+  "address": "Парковая улица, 42А",
+  "ref": "way/92404915"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.477394,
+  "lon": 45.9022224,
+  "address": "Тульская улица, 25А",
+  "ref": "way/92404920"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6015781,
+  "lon": 45.9724049,
+  "address": "Производственная улица, 44",
+  "ref": "way/102166820"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4990404,
+  "lon": 45.9414471,
+  "address": "Пензенская улица, 37",
+  "ref": "way/103411446"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4723702,
+  "lon": 46.1494311,
+  "address": "улица Ломоносова, 31",
+  "ref": "way/108072241"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4708014,
+  "lon": 46.1347708,
+  "address": "проспект Строителей, 19А",
+  "ref": "way/108226485"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.526614,
+  "lon": 45.9833081,
+  "address": "1-я Беговая улица, 6/12",
+  "ref": "way/127598608"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6006121,
+  "lon": 45.9871679,
+  "address": "улица Академика Антонова, 14Б",
+  "ref": "way/134452922"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4952557,
+  "lon": 45.9467097,
+  "address": "Пензенская улица, 29Б",
+  "ref": "way/149210109"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5706716,
+  "lon": 46.0065879,
+  "address": "",
+  "ref": "way/151231819"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.528595,
+  "lon": 46.0248155,
+  "address": "Советская улица, 20/28",
+  "ref": "way/165349050"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5728459,
+  "lon": 45.8807824,
+  "address": "Мостовая улица, 35А",
+  "ref": "way/180315969"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5379255,
+  "lon": 45.9833965,
+  "address": "",
+  "ref": "way/192597441"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4943128,
+  "lon": 46.1226347,
+  "address": "",
+  "ref": "way/225926020"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4696953,
+  "lon": 46.1433721,
+  "address": "",
+  "ref": "way/227098091"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4844517,
+  "lon": 46.1239558,
+  "address": "",
+  "ref": "way/239277897"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5714167,
+  "lon": 45.8952117,
+  "address": "1-й Елшанский тупик, 10/5",
+  "ref": "way/241515147"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6570375,
+  "lon": 46.0543371,
+  "address": "",
+  "ref": "way/336954619"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.541218,
+  "lon": 45.9717395,
+  "address": "Шелковичная улица, 184А",
+  "ref": "way/345150738"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6092308,
+  "lon": 45.9931179,
+  "address": "улица Тархова, 24Б",
+  "ref": "way/452209868"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5305147,
+  "lon": 45.9804379,
+  "address": "Политехническая улица, 124Б",
+  "ref": "way/476229407"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5290624,
+  "lon": 45.9667497,
+  "address": "",
+  "ref": "way/501039421"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6099019,
+  "lon": 46.0161597,
+  "address": "улица Мысникова, 2",
+  "ref": "way/511721691"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5356187,
+  "lon": 45.9751777,
+  "address": "2-й Детский проезд, 62/66",
+  "ref": "way/524642472"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4988148,
+  "lon": 45.9560916,
+  "address": "улица Трынина, 4Б",
+  "ref": "way/532121279"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6109664,
+  "lon": 45.9813965,
+  "address": "",
+  "ref": "way/533444473"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5697742,
+  "lon": 45.8245993,
+  "address": "",
+  "ref": "way/553784165"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.4776187,
+  "lon": 46.1230285,
+  "address": "проспект Фридриха Энгельса, 8К",
+  "ref": "way/816576714"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5319293,
+  "lon": 45.9755553,
+  "address": "2-я Садовая улица, 111",
+  "ref": "way/817355913"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5172033,
+  "lon": 45.9713055,
+  "address": "улица Лопатина Гора, 10Б",
+  "ref": "way/960722195"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5920305,
+  "lon": 45.9254411,
+  "address": "улица Панфилова, 19А",
+  "ref": "way/1100779890"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5583161,
+  "lon": 45.9910651,
+  "address": "",
+  "ref": "way/1150186974"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6009682,
+  "lon": 46.0013753,
+  "address": "",
+  "ref": "way/1177278753"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.5725324,
+  "lon": 45.8293224,
+  "address": "Песчано-Умётская улица, 5",
+  "ref": "way/1178802845"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5723403,
+  "lon": 45.827867,
+  "address": "Песчано-Уметский тракт, 7Б",
+  "ref": "way/1178802847"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.5324928,
+  "lon": 46.011774,
+  "address": "улица имени Пугачёва Е.И., 74",
+  "ref": "way/1257925126"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.586377,
+  "lon": 45.9366839,
+  "address": "Гвардейская улица, 13Г",
+  "ref": "way/1272759962"
+ },
+ {
+  "chain": "chizhik",
+  "lat": 51.6142106,
+  "lon": 46.0177752,
+  "address": "ТИЗ \"СТЭМК\", 62",
+  "ref": "way/1387861148"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6034998,
+  "lon": 46.010593,
+  "address": "",
+  "ref": "way/1462910468"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.622361,
+  "lon": 45.9724183,
+  "address": "",
+  "ref": "way/1473324195"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.6069928,
+  "lon": 46.0058033,
+  "address": "",
+  "ref": "way/1476918718"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.474865,
+  "lon": 46.1310345,
+  "address": "",
+  "ref": "relation/4538708"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.603223,
+  "lon": 45.9059106,
+  "address": "",
+  "ref": "relation/4554837"
+ },
+ {
+  "chain": "magnit",
+  "lat": 51.4966975,
+  "lon": 46.1205886,
+  "address": "",
+  "ref": "relation/4554838"
+ },
+ {
+  "chain": "pyaterochka",
+  "lat": 51.6089341,
+  "lon": 45.9914797,
+  "address": "",
+  "ref": "relation/18717239"
+ }
+]

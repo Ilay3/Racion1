@@ -6,7 +6,9 @@
   <title>По вкусу — подбор рациона</title>
   <link rel="icon" href="/leaf.svg">
   <link rel="stylesheet" href="/app.css">
+  <script defer src="/challenge.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/nearby.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -25,6 +27,9 @@
           <p>Отметьте адреса, чтобы сравнить стоимость покупок в выбранных магазинах.</p>
           <label for="city">Ваш город</label>
           <div class="location"><i data-icon="pin"></i><input id="city" type="search" list="cities" autocomplete="off" placeholder="Начните вводить город"><datalist id="cities"></datalist></div>
+          <button id="locate" type="button" class="link">Найти магазины рядом</button>
+          <small id="geoNote" role="status">Для Саратова и Энгельса. Расстояния считаются в браузере, координаты не сохраняются.</small>
+          <div id="nearby"></div>
           <label class="tick"><input id="byAddress" type="checkbox" checked>Сравнивать по адресам</label>
           <fieldset id="cityStores" hidden><legend>Каталоги по городу</legend><div class="grid" id="stores"></div></fieldset>
           <small id="status" role="status">Загружаем города…</small>
@@ -52,6 +57,8 @@
           <small>Минимального бюджета нет. Покажем, если денег не хватает.</small>
           <label class="tick"><input id="balanced" type="checkbox" checked>Разнообразнее в пределах бюджета</label>
           <small id="target"></small>
+          <label class="tick"><input type="checkbox" id="fresh" checked>Реже повторять недавние блюда</label>
+          <small>При подборе разнообразного меню учтём два последних расчёта в этой вкладке.</small>
           <label id="variety">Меню по дням<select id="schedule">
             <option value="daily">Разные блюда по дням</option>
             <option value="alternate">Чередовать два меню</option>

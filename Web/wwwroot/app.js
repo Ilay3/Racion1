@@ -21,10 +21,12 @@ const numbers = ['budget','mealCarbs','minKcal','maxKcal','minProtein','maxFat',
 const flags = ['vegetarian','diabetes','mixed','useCard','balanced','requireMeat','balancedPlate'];
 const quiz = $('#quiz'), out = $('#output'), modal = $('#modal'), content = $('#content');
 let data, member, step=0;
-async function api(url,body) {
-  const r = await fetch('/api/'+url,body===undefined?{}:{method:'POST',
-    headers:{'Content-Type':'application/json','X-Racion':'1'},body:JSON.stringify(body)});
+async function api(url,body,token=null) {
+  const headers=token?{'X-Browser-Check':token}:{};
+  const r=await fetch('/api/'+url,body===undefined?{headers}:{method:'POST',
+    headers:{...headers,'Content-Type':'application/json','X-Racion':'1'},body:JSON.stringify(body)});
   const value = await r.json().catch(()=>null);
+  if(r.status===428&&value?.siteKey&&!token)return api(url,body,await browserCheck(value.siteKey));
   if (!r.ok) throw Error(r.status===429?'Слишком много запросов. Повторите через минуту.':
     typeof value==='string'?value:'Не удалось выполнить запрос. Проверьте данные.');
   return value;
@@ -148,7 +150,7 @@ async function shops(selected=null,savedPoints=[]) {
   if(!city)return;
   $('#city').value=city.name;
   if($('#byAddress').checked){
-    $('#status').textContent='Выберите до 10 точек. Магнит проверяет адрес на витрине. Для Пятёрочки и Чижика введите цены по каждому адресу. Городские цены исключены.';
+    $('#status').textContent='Выберите до 10 точек. Адреса Магнита проверяем по два одновременно. Для Пятёрочки и Чижика введите цены по каждому адресу. Городские цены исключены.';
     addresses(city.name);
     return;
   }
@@ -167,6 +169,9 @@ async function shops(selected=null,savedPoints=[]) {
   summary();
 }
 const chosen = id => all('#'+id+' input:checked').map(i=>i.value);
+function recentMenus(){
+  try{return JSON.parse(sessionStorage.getItem('recentMenus')??'[]');}catch{return [];}
+}
 function params(){
   const p={city:$('#city').value,store:chosen('stores')[0],people:+$('#people').value,days:+chosen('period')[0]};
   if($('#byAddress').checked&&points.length){
@@ -188,6 +193,7 @@ function summary(){
   const p=params();
   $('#mix').hidden=p.store!=='*'||p.points?.length===1;
   $('#variety').hidden=p.days===1;
+  $('#fresh').disabled=!p.balanced;
   $('#target').textContent=!p.balanced?'Подберём экономичный вариант.':
     p.budget>0?'Ориентир на весь срок — '+rub(p.budget*0.9)+'. Оставим по возможности 10% в запасе.':
     'Предпочтём разные продукты, овощи и источники белка.';
@@ -278,6 +284,7 @@ $('#questions').onsubmit=async e=>{
   $('#back').disabled=true;
   $('#loading').hidden=false;
   try{
+    if(p.balanced&&$('#fresh').checked)p.recent=recentMenus().flat();
     const result=await api('plan',p);
     if(member.email)member.last=p;
     render(result,p);
@@ -353,6 +360,9 @@ function compare(r,p){
 function render(r,p,saved=false){
   const {best,shortfall,sources}=r, cycle=best.cycle;
   const fixedMenu=cycle.map(d=>d.meals.map(m=>m.name));
+  if(!saved&&!p.fixedMenu){
+    try{sessionStorage.setItem('recentMenus',JSON.stringify([fixedMenu.flat(),...recentMenus()].slice(0,2)));}catch{}
+  }
   const products=Object.fromEntries(Object.entries(p.products??{}).filter(([k])=>r.options[k]));
   const exact={...p,fixedMenu,products};
   const delta=n=>(n>0?'+':'')+rub(n);
@@ -360,7 +370,7 @@ function render(r,p,saved=false){
   const swapList=(day,i)=>r.changes.filter(x=>x.day===day&&x.position===i);
   const lines=best.basket.flatMap(l=>l.purchases.map(b=>({...b,need:l.required}))).sort((a,b)=>a.pack.store.localeCompare(b.pack.store));
   const stores=[...new Set(lines.map(b=>b.pack.store))];
-  out.innerHTML='<div class="top"><button class="ghost" id="edit">← Изменить</button><button class="ghost" id="print">Печать / PDF</button>'+
+  out.innerHTML='<div class="top"><button class="ghost" id="edit">← Изменить</button><button class="ghost" id="different">Другое меню</button><button class="ghost" id="print">Печать / PDF</button>'+
     '<button class="primary" id="save">'+(saved?'Обновить цены':member.email?'Сохранить рацион':'Войти для сохранения')+'</button></div>'+
     '<div class="over">'+(saved?'Сохранённый рацион · ':'')+esc(p.city)+' · '+daysText(p.days)+' · '+p.people+' чел. · '+'Приёмов в день · '+cycle[0].meals.length+'</div>'+
     '<h1>Рацион за '+rub(best.cost)+'</h1><p>'+esc(stores.length===1?stores[0]:stores.length?best.store:'Из домашних запасов')+' · '+rub(best.cost/p.days/p.people)+' в день на человека</p>'+
@@ -381,6 +391,7 @@ function render(r,p,saved=false){
     }).join('')||'<p>Все продукты уже есть дома.</p>')+
     '</div></div>'+compare(r,p);
   quiz.hidden=true;out.hidden=false;
+  $('#different').onclick=()=>recalc({...p,balanced:true,fixedMenu:null,products,recent:[...new Set([...fixedMenu.flat(),...recentMenus().flat()])].slice(0,56)});
   $('#edit').onclick=()=>restore(p);
   $('#print').onclick=()=>{
     const folded=all('#output details:not([open])');
@@ -394,7 +405,11 @@ function render(r,p,saved=false){
     try{
       const updated=await api('plan',request);
       if(member.email)member.last=request;
-      modal.close();render(updated,request);scrollTo(0,y);
+      modal.close();
+      render(updated,request);
+      scrollTo(0,y);
+      if(!request.fixedMenu&&request.recent&&JSON.stringify(fixedMenu)===JSON.stringify(updated.best.cycle.map(day=>day.meals.map(m=>m.name))))
+        popup('<h2>Меню осталось прежним</h2><p>Попробуйте изменить ограничения, запас продуктов или бюджет.</p>');
     }catch(err){popup('<h2>Не удалось пересчитать</h2><p>'+esc(err.message)+'</p><small>Предыдущий рацион сохранён на экране. Если товара больше нет, пересоберите меню через «Изменить».</small>');}
   }
   if($('#commonBasket'))$('#commonBasket').onclick=()=>recalc({...p,commonBasket:true,fixedMenu:null,products:null});
@@ -451,30 +466,62 @@ $('#recipes').onclick=()=>{
   $('#ideas').onclick=ideas;
 };
 async function ideas(){
-  content.innerHTML='<h2>RussianFood</h2><p>Загружаем рецепты…</p>';
-  try {
-    const list=await api('ideas');
-    content.innerHTML='<h2>RussianFood</h2><p>Идеи вне расчёта. Фильтры рациона к ним не применяются.</p>'+
-      list.map(item=>'<details><summary>'+photo(item.image)+esc(item.title)+'</summary><div>Загрузка…</div></details>').join('');
-    modal.scrollTop=0;
-    all('#content details').forEach((el,i)=>el.ontoggle=async()=>{
-      if(!el.open||el.dataset.loaded)return;
-      const body=el.querySelector('div');
-      try{
-        const recipe=await api('ideas/'+list[i].id);
-        body.innerHTML='<ul>'+recipe.ingredients.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
-          instructions(recipe.steps,recipe.images)+'<a href="'+esc(recipe.url)+'" target="_blank" rel="noopener">Оригинал на RussianFood</a>';
-        el.dataset.loaded='1';
-      }catch(e){body.textContent=e.message;}
-    });
-  }catch(e){content.textContent=e.message;}
+  popup('<h2>RussianFood</h2><p>Пошаговые рецепты с сайта. В расчёт меню входят только проверенные порции и продукты.</p>'+
+    '<form id="ideaPage"><label>Страница<input type="number" min="1" max="1000" value="1" required></label>'+
+    '<button class="ghost">Открыть</button></form><div id="ideaRows"></div><small id="ideaStatus" role="status"></small><button class="primary" id="moreIdeas">Показать ещё</button>');
+  const rows=$('#ideaRows'),status=$('#ideaStatus'),more=$('#moreIdeas'),form=$('#ideaPage'),field=form.querySelector('input');
+  let page=1,seen=new Set();
+  try{page=Number(sessionStorage.getItem('recipePage'))||1;}catch{}
+  async function loadPage(n,reset){
+    if(more.disabled||n<1||n>1000)return;
+    more.disabled=field.disabled=form.querySelector('button').disabled=true;
+    status.textContent='Загружаем страницу '+n+'…';
+    try{
+      const list=await api('ideas?page='+n);
+      if(!rows.isConnected)return;
+      if(reset){seen.clear();rows.replaceChildren();}
+      let count=0;
+      for(const item of list){
+        if(seen.has(item.id))continue;
+        seen.add(item.id);count++;
+        const el=document.createElement('details');
+        el.innerHTML='<summary>'+photo(item.image)+esc(item.title)+'</summary><div>Загрузка…</div>';
+        rows.append(el);
+        el.ontoggle=async()=>{
+          if(!el.open||el.dataset.loaded)return;
+          el.dataset.loaded='1';
+          const body=el.querySelector('div');
+          try{
+            const recipe=await api('ideas/'+item.id+'?page='+n);
+            body.innerHTML='<ul>'+recipe.ingredients.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+              instructions(recipe.steps,recipe.images)+'<a href="'+esc(recipe.url)+'" target="_blank" rel="noopener">Оригинал на RussianFood</a>';
+          }catch(e){body.textContent=e.message;delete el.dataset.loaded;}
+        };
+      }
+      field.value=n;
+      page=n+1;
+      more.hidden=!count||page>1000;
+      status.textContent=count?'Загружено · '+seen.size+' рецептов':'На этой странице нет новых рецептов.';
+      try{sessionStorage.setItem('recipePage',more.hidden?'1':String(page));}catch{}
+    }catch(e){status.textContent=e.message;more.hidden=false;page=n;}
+    finally{more.disabled=field.disabled=form.querySelector('button').disabled=false;}
+  }
+  more.onclick=()=>loadPage(page,false);
+  form.onsubmit=e=>{e.preventDefault();loadPage(+field.value,true);};
+  await loadPage(page,true);
 }
 function account(register=false){
   if(member.email){
     popup('<h2>Мой профиль</h2><p>'+esc(member.email)+'</p>'+
       (member.last?'<button id="last" class="primary">Вернуть настройки рациона</button>':'<p>После расчёта здесь появятся ваши настройки.</p>')+
-      '<h3>Сохранённые рационы</h3>'+ (member.saved.map((m,i)=>'<button class="choice" data-open="'+i+'">'+esc(m.caption)+'<small>'+when(m.created)+'</small></button>').join('')||'<small>Нажмите «Сохранить рацион» после подбора.</small>')+
+      '<h3>Сохранённые рационы</h3>'+ (member.saved.map((m,i)=>'<button class="choice" data-open="'+i+'">'+esc(m.caption)+'<small>'+when(m.created)+'</small></button><button class="link" data-remove="'+i+'">Удалить</button>').join('')||'<small>Нажмите «Сохранить рацион» после подбора.</small>')+
       '<button class="ghost" id="logout">Выйти</button>');
+    all('[data-remove]').forEach(b=>b.onclick=async()=>{
+      const plan=member.saved[+b.dataset.remove];
+      if(!confirm('Удалить сохранённый рацион «'+plan.caption+'»?'))return;
+      try{await api('saved/'+plan.id+'/remove',{});member=await api('me');account();}
+      catch(e){popup(esc(e.message));}
+    });
     all('[data-open]').forEach(b=>b.onclick=async()=>{
       try{
         const saved=await api('saved/'+member.saved[+b.dataset.open].id);
@@ -483,7 +530,7 @@ function account(register=false){
       }catch(err){popup(esc(err.message));}
     });
     if(member.last)$('#last').onclick=()=>restore(member.last);
-    $('#logout').onclick=async()=>{await api('logout',{});location.reload();};
+    $('#logout').onclick=async()=>{await api('logout',{});try{sessionStorage.removeItem('recentMenus');}catch{}location.reload();};
     return;
   }
   popup('<h2>'+(register?'Регистрация':'Вход')+'</h2><p>В аккаунте сохраняются настройки последнего расчёта, включая ограничения питания.</p>'+

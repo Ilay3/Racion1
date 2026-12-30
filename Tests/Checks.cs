@@ -111,6 +111,17 @@ public class Checks
     }
 
     [Fact]
+    public void RecentDishesAreOptional()
+    {
+        var input=Input with {Days=1,Slots=[0],Balanced=true,Budget=1000};
+        var a=Planner.Solve(input,Prices)!.Best.Cycle[0].Meals[0];
+        var b=Planner.Solve(input with {Recent=[a.Name]},Prices)!.Best.Cycle[0].Meals[0];
+        Assert.NotEqual(a.Name,b.Name);
+        var locked=Planner.Solve(input with {Recent=[a.Name],FixedMenu=[[a.Name]]},Prices)!;
+        Assert.Equal(a.Name,locked.Best.Cycle[0].Meals[0].Name);
+    }
+
+    [Fact]
     public void WholePacks()
     {
         Offer[] options=[new("a","b","buck",400,40),new("a","b","buck",700,61,1)];

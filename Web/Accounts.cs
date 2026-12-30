@@ -59,10 +59,20 @@ public sealed class Accounts(DbContextOptions<Accounts> options) : IdentityUserC
                 return Results.Conflict("Обновите расчёт, чтобы сохранить его.");
             if(!await db.Menus.AnyAsync(m=>m.Id==id))
             {
+                if(await db.Menus.CountAsync(m=>m.Owner==owner)>=100)
+                    return Results.Conflict("В профиле уже 100 рационов. Удалите ненужные перед сохранением.");
                 db.Menus.Add(snapshot);
                 await db.SaveChangesAsync();
             }
             return Results.Ok();
+        }).RequireRateLimiting("external");
+
+        app.MapPost("/api/saved/{id}/remove",async (string id,HttpContext ctx,UserManager<Member> users,Accounts db)=>
+        {
+            var owner=users.GetUserId(ctx.User);
+            if(owner==null)return Results.Unauthorized();
+            var deleted=await db.Menus.Where(m=>m.Owner==owner && m.Id==id).ExecuteDeleteAsync();
+            return deleted==1?Results.Ok():Results.NotFound();
         }).RequireRateLimiting("external");
 
         app.MapGet("/api/me",async (HttpContext ctx, UserManager<Member> users,Accounts db) =>

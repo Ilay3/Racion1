@@ -1,6 +1,4 @@
-using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Racion.Core;
@@ -29,17 +27,12 @@ services.ConfigureApplicationCookie(o =>
 {
     o.Cookie.Name = "Racion.Session";
     o.Cookie.HttpOnly = true;
+    if(builder.Configuration.GetValue<bool>("Protection:Public"))o.Cookie.SecurePolicy=CookieSecurePolicy.Always;
     o.Cookie.SameSite = SameSiteMode.Lax;
     o.ExpireTimeSpan = TimeSpan.FromDays(14);
 });
 services.AddAuthorization();
-services.AddRateLimiter(o =>
-{
-    o.RejectionStatusCode = 429;
-    o.AddPolicy("external", ctx => RateLimitPartition.GetFixedWindowLimiter(
-        ctx.Connection.RemoteIpAddress?.ToString() ?? "local",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 25, Window = TimeSpan.FromMinutes(1) }));
-});
+Protection.Register(builder);
 
 var app = builder.Build();
 if (args.Contains("--check-sources"))
@@ -72,9 +65,15 @@ if(args.Contains("--refresh"))
 using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<Accounts>().Initialize();
 
+if(builder.Configuration["Protection:Proxy"]!=null)app.UseForwardedHeaders();
+if(builder.Configuration.GetValue<bool>("Protection:Public"))app.UseHsts();
 app.Use(async (ctx,next) =>
 {
     ctx.Response.Headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' https://images-foodtech.magnit.ru https://shopoclick.ru https://*.shopoclick.ru https://www.russianfood.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'";
+    if(builder.Configuration.GetValue<bool>("Protection:Public"))
+        ctx.Response.Headers["Content-Security-Policy"]+="; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com";
+    ctx.Response.Headers["Permissions-Policy"]="geolocation=(self), microphone=(), camera=()";
+    ctx.Response.Headers["Referrer-Policy"]="no-referrer";
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
     if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.Headers.CacheControl = "no-store";
     // Запросы изменения состояния принимаются только от JS того же сайта (CORS отключён).
@@ -89,6 +88,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseRateLimiter();
+Protection.UseChallenge(app);
 app.UseAuthentication();
 app.UseAuthorization();
 Accounts.Map(app);
@@ -172,7 +172,7 @@ app.MapGet("/api/prices", async (string city,string store,CancellationToken ct) 
 app.MapPost("/api/plan", async (Preferences p, HttpContext ctx, UserManager<Member> users, IMemoryCache cache, CancellationToken ct) =>
 {
     if (p.Methods is not {Length: > 0 and <= 6} || p.Exclude is not {Length: <= 50}
-        || p.Products?.Count>50 || p.Pantry is not {Length: <= 50} || p.Budget > 10000000
+        || p.Recent is {Length:>56} || p.Recent?.Any(n=>string.IsNullOrEmpty(n)||n.Length>180)==true || p.Products?.Count>50 || p.Pantry is not {Length: <= 50} || p.Budget > 10000000
         || p.MinKcal < 0 || p.MaxKcal < 0 || p.MinProtein < 0 || p.MaxFat < 0 || p.MaxCarbs < 0)
         return Results.BadRequest("Проверьте параметры рациона.");
     Result? result;
@@ -216,7 +216,7 @@ app.MapPost("/api/plan", async (Preferences p, HttpContext ctx, UserManager<Memb
     if (ctx.User.Identity?.IsAuthenticated == true && await users.GetUserAsync(ctx.User) is { } member)
     {
         var exact=p with {FixedMenu=result.Best.Cycle.Select(d=>d.Meals.Select(m=>m.Name).ToArray()).ToArray()};
-        member.LastRequest = System.Text.Json.JsonSerializer.Serialize(p with {FixedMenu=null,Products=null});
+        member.LastRequest = System.Text.Json.JsonSerializer.Serialize(p with {FixedMenu=null,Products=null,Recent=null});
         var json=System.Text.Json.JsonSerializer.Serialize(new {preferences=exact, result=response},
             new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
         cache.Set($"plan:{member.Id}:{id}",new SavedMenu{Owner=member.Id, Id=id,Content=json,
@@ -228,16 +228,18 @@ app.MapPost("/api/plan", async (Preferences p, HttpContext ctx, UserManager<Memb
 }).RequireRateLimiting("external");
 
 // Запросы к сайту рецептов выполняются по требованию и кэшируются на 6 часов.
-app.MapGet("/api/ideas/{id:int?}", async (int? id, IMemoryCache cache, RussianFoodClient client, CancellationToken ct) =>
+app.MapGet("/api/ideas/{id:int?}", async (int? id, int? page, IMemoryCache cache, RussianFoodClient client, CancellationToken ct) =>
 {
+    var number=page??1;
+    if(number is <1 or >1000 || id<=0)return Results.BadRequest("Проверьте номер страницы.");
     try
     {
         if(id==null || !Kitchen.Dishes.Any(d=>d.Source==id))
         {
-            var previews = await cache.GetOrCreateAsync("ideas", e =>
+            var previews = await cache.GetOrCreateAsync($"ideas:{number}", e =>
             {
                 e.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(6);
-                return client.List(ct);
+                return client.List(ct,number);
             });
             if (id == null) return Results.Ok(previews);
             if (!previews!.Any(x => x.Id == id)) return Results.NotFound();

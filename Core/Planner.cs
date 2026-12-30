@@ -6,7 +6,7 @@ public record Preferences(string City, string Store, int Days, int People, decim
     string[] Methods, string[] Exclude, string[] Pantry, bool Mixed = false, bool UseCard = false,
     int[]? Slots=null, bool RequireMeat=false, bool Balanced=false, string[][]? FixedMenu=null,
     Dictionary<string,string>? Products=null, bool CommonBasket=false, bool Daily=false,
-    StorePoint[]? Points=null, bool BalancedPlate=false);
+    StorePoint[]? Points=null, bool BalancedPlate=false,string[]? Recent=null);
 
 public record StorePoint(string Chain,string Address,Dictionary<string,PointPrice> Prices);
 public record PointPrice(int Size,decimal Price,bool Weighed);
@@ -144,6 +144,10 @@ public static class Planner
                 n.Fat>p.MaxFat || n.Carbs>p.MaxCarbs ? null : new(meals,n);
         }
 
+        // Предпочитаем новые блюда лишь среди подходящих вариантов. При строгих
+        // фильтрах старые рецепты остаются доступны. Закреплённое меню не трогаем.
+        var recent=(p.Recent??[]).Take(56).ToHashSet();
+        int QualityOf(Day d)=>Variety(d)-d.Meals.Count(m=>recent.Contains(m.Name))*36;
         Plan? best=null;
         decimal score=decimal.MinValue;
         decimal Rank(decimal cost,int quality)
@@ -238,7 +242,7 @@ public static class Planner
                     for(int i=0;i<slots.Length;i++)
                         if(week[day-1].Meals.Any(d=>d.Name==week[day].Meals[i].Name))
                             repeats+=week[day].Meals[i].Plate?2:1;
-                    return week.Sum(Variety)+unique*18-repeats*24;
+                    return week.Sum(QualityOf)+unique*18-repeats*24;
                 }
                 var positions=Enumerable.Range(0,slots.Length).OrderByDescending(i=>p.BalancedPlate && slots[i] is 1 or 2).ToArray();
                 for(int pass=0;pass<2;pass++)
@@ -280,12 +284,12 @@ public static class Planner
                 Consider(week,quality);
             }
             else if(!alternate)
-                foreach(var day in Days(0))Consider([day],p.Balanced?Variety(day):0);
+                foreach(var day in Days(0))Consider([day],p.Balanced?QualityOf(day):0);
             else
             {
                 // Ограничиваем число пар при четырёх приёмах. Сохраняем также
                 // дешёвого представителя каждого блюда, чтобы было что чередовать.
-                var ordered=Days(0).Select(day=>(day,cost:Cost(day)??decimal.MaxValue,q:p.Balanced?Variety(day):0))
+                var ordered=Days(0).Select(day=>(day,cost:Cost(day)??decimal.MaxValue,q:p.Balanced?QualityOf(day):0))
                     .OrderBy(x=>x.cost).ToArray();
                 var shortlist=ordered.Take(120).Concat(ordered.OrderByDescending(x=>x.q).Take(100))
                     .Concat(ordered.SelectMany(x=>x.day.Meals.Select(d=>(d,x))).DistinctBy(t=>t.d).Select(t=>t.x))
@@ -313,7 +317,7 @@ public static class Planner
                     if(Cost(next) is {} price)
                         options.Add(new(day,i,dish,price));
                 }
-                changes.AddRange(options.OrderBy(x=>x.Cost).Take(5));
+                changes.AddRange(options.OrderBy(x=>cycle.Any(day=>day.Meals.Any(m=>m.Name==x.Dish.Name))).ThenBy(x=>x.Cost).Take(5));
             }
         }
         if(best==null)return null;
