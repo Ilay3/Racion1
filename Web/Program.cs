@@ -53,9 +53,13 @@ if (args.Contains("--sync-magnit"))
     return;
 }
 var catalog = new Catalog(data,app.Services.GetRequiredService<IHttpClientFactory>());
+var locations=new Locations(app.Services.GetRequiredService<IHttpClientFactory>(),app.Services.GetRequiredService<IMemoryCache>());
 if(args.Contains("--refresh"))
 {
-    await Task.WhenAll(Catalog.Shops.Where(s=>s.City=="Саратов" && (!args.Contains("--city-only") || s.Search=="")).Select(async s=>{
+    var cityName=builder.Configuration["city"]??"Саратов";
+    var city=(await locations.cities(CancellationToken.None)).Single(c=>c.Name==cityName);
+    var points=await locations.shops(city,CancellationToken.None);
+    await Task.WhenAll(points.Where(s=>!args.Contains("--city-only") || s.Search=="").Select(async s=>{
         try
         {
             var shelf=await catalog.Read(s,CancellationToken.None);
@@ -70,7 +74,7 @@ using (var scope = app.Services.CreateScope())
 
 app.Use(async (ctx,next) =>
 {
-    ctx.Response.Headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' https://images-foodtech.magnit.ru https://saratov.shopoclick.ru https://www.russianfood.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'";
+    ctx.Response.Headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' https://images-foodtech.magnit.ru https://shopoclick.ru https://*.shopoclick.ru https://www.russianfood.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'";
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
     if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.Headers.CacheControl = "no-store";
     // Запросы изменения состояния принимаются только от JS того же сайта (CORS отключён).
@@ -89,19 +93,48 @@ app.UseAuthentication();
 app.UseAuthorization();
 Accounts.Map(app);
 
-app.MapGet("/api/config", () => new
+app.MapGet("/api/config", async (CancellationToken ct) => new
 {
-    Cities = Catalog.Shops.GroupBy(x => x.City).Select(g => new { Name=g.Key, Stores=g.Select(x => x.Name) }),
+    Cities = (await locations.cities(ct)).Select(c=>new {c.Name,Prices=c.Site!=null || Retail.Shops.Any(s=>s.City==c.Name)}),
+    Chains = Locations.Chains,
     Foods = Kitchen.Foods.Where(x => !x.Value.Basic).Select(x => new { x.Key,x.Value.Name,x.Value.Unit }),
-    Dishes = Kitchen.Dishes
+    Dishes = Kitchen.Dishes.DistinctBy(d=>d.Name)
 });
 
-async Task<Shelf[]> Shelves(string city,string store,CancellationToken ct)
+app.MapGet("/api/stores",async (string city,CancellationToken ct)=>
 {
-    var shops=Catalog.Shops.Where(s=>s.City==city && (store=="*" || store==s.Name)).ToArray();
-    if (shops.Length==0) throw new ArgumentException("Магазин не найден.");
-    var result=await Task.WhenAll(shops.Select(async s=>
+    var place=(await locations.cities(ct)).FirstOrDefault(c=>c.Name==city);
+    if(place==null)return Results.NotFound("Город не найден.");
+    var points=await locations.shops(place,ct);
+    return Results.Ok(points.Select(s=>s.Name));
+});
+
+app.MapGet("/api/addresses",async (string city,string chain,int page,CancellationToken ct)=>
+{
+    var place=(await locations.cities(ct)).FirstOrDefault(c=>c.Name==city);
+    if(place==null || !Locations.Chains.ContainsKey(chain) || page is <1 or >500)
+        return Results.BadRequest("Проверьте город и сеть.");
+    try { return Results.Ok(await locations.addresses(place,chain,page,ct)); }
+    catch(Exception e) when(!ct.IsCancellationRequested && e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
     {
+        return Results.Json("Справочник временно недоступен.",statusCode:503);
+    }
+}).RequireRateLimiting("external");
+
+async Task<Shelf[]> Shelves(string city,string store,CancellationToken ct,StorePoint[]? points=null)
+{
+    var place=(await locations.cities(ct)).FirstOrDefault(c=>c.Name==city)
+        ?? throw new ArgumentException("Город не найден.");
+    if(points is {Length:0 or >10})throw new ArgumentException("Выберите от 1 до 10 точек.");
+    var shops=points==null
+        ? (await locations.shops(place,ct)).Where(s=>store=="*" || store==s.Name).ToArray()
+        : points.Select(point=>Catalog.pointShop(city,point)).ToArray();
+    if(shops.DistinctBy(s=>s.Code).Count()!=shops.Length)throw new ArgumentException("Один адрес выбран дважды.");
+    if (shops.Length==0) throw new ArgumentException("Магазин не найден.");
+    var result=await Task.WhenAll(shops.Select(async (s,index)=>
+    {
+        if(points!=null && (points[index].Chain!="magnit" || points[index].Prices.Count>0))
+            return Catalog.manualShelf(s,points[index]);
         try { return await catalog.Read(s,ct); }
         catch(Exception e) when(!ct.IsCancellationRequested)
         {
@@ -109,9 +142,22 @@ async Task<Shelf[]> Shelves(string city,string store,CancellationToken ct)
             return new Shelf([],DateTimeOffset.UtcNow,[],Unavailable:s.Name);
         }
     }));
-    if(result.All(s=>s.Unavailable!=null)) throw new InvalidDataException("Нет доступных магазинов");
+    if(result.All(s=>s.Unavailable!=null))
+    {
+        if(points!=null && points.All(p=>p.Chain!="magnit"))
+            throw new ArgumentException("Для выбранных адресов нет подтверждённых цен. Добавьте цены с ценника или чека.");
+        throw new InvalidDataException("Витрина не подтвердила цены выбранных магазинов. Повторите позже или укажите цены по адресам вручную.");
+    }
     return result;
 }
+
+app.MapPost("/api/point-prices",async (Preferences p,CancellationToken ct)=>
+{
+    if(p.Points==null)return Results.BadRequest("Выберите адреса.");
+    try { return Results.Ok(await Shelves(p.City,"*",ct,p.Points)); }
+    catch(ArgumentException e){return Results.BadRequest(e.Message);}
+    catch(InvalidDataException e){return Results.Json(e.Message,statusCode:503);}
+}).RequireRateLimiting("external");
 
 app.MapGet("/api/prices", async (string city,string store,CancellationToken ct) =>
 {
@@ -133,17 +179,35 @@ app.MapPost("/api/plan", async (Preferences p, HttpContext ctx, UserManager<Memb
     Shelf[] shelves;
     try
     {
-        shelves=await Shelves(p.City,p.Store,ct);
+        shelves=await Shelves(p.City,p.Store,ct,p.Points);
+        if(p.Points!=null)p=p with {Store="*"};
         result = Planner.Solve(p,shelves.SelectMany(s=>s.Offers).Where(x=>!x.Card || p.UseCard).ToArray(),ct);
     }
     catch (ArgumentException e) { return Results.BadRequest(e.Message); }
+    catch (InvalidDataException e) { return Results.Json(e.Message,statusCode:503); }
     catch (Exception e)
     {
         app.Logger.LogWarning(e,"Ошибка загрузки цен");
         return Results.Json("Не удалось получить цены выбранных магазинов. Повторите позже.",statusCode:503);
     }
     if (result == null)
-        return Results.UnprocessableEntity("Не нашлось полного меню с такими условиями. Попробуйте все магазины, проверьте доступную технику, выбор мяса или чередование.");
+    {
+        var message=p.BalancedPlate
+            ? "Не удалось собрать обед или ужин с овощами, белком и гарниром. Проверьте цены на овощи, гарнир и "+(p.RequireMeat?"мясо или птицу.":"белковые продукты.")
+            : p.CommonBasket
+            ? "Не нашлось меню с подтверждёнными ценами во всех ответивших магазинах. Проверьте выбранные приёмы пищи и ограничения."
+            : "Не нашлось полного меню с такими условиями. Попробуйте все магазины, проверьте доступную технику, выбор мяса или чередование.";
+        if(!p.UseCard && p.BalancedPlate)
+        {
+            var vegetables=shelves.SelectMany(s=>s.Offers)
+                .Where(o=>o.Key is "carrot" or "cabbage" or "tomato" or "onion")
+                .Where(o=>!p.Pantry.Contains(o.Key) && !p.Exclude.Contains(o.Key))
+                .GroupBy(o=>o.Key).Where(g=>g.All(o=>o.Card)).Select(g=>Kitchen.Foods[g.Key].Name).ToArray();
+            if(vegetables.Length>0)
+                message+=" Цены только по карте — "+string.Join(", ",vegetables)+". Если у вас есть карта, включите «Учитывать цены по карте Магнит».";
+        }
+        return Results.UnprocessableEntity(message);
+    }
     var id=Guid.NewGuid().ToString("N");
     var response=new {result.Best,result.Shortfall,result.Comparison,result.ByStore,result.Options,result.Changes,
         CheckedAt=shelves.Min(s=>s.CheckedAt),Id=id,
@@ -168,13 +232,16 @@ app.MapGet("/api/ideas/{id:int?}", async (int? id, IMemoryCache cache, RussianFo
 {
     try
     {
-        var previews = await cache.GetOrCreateAsync("ideas", e =>
+        if(id==null || !Kitchen.Dishes.Any(d=>d.Source==id))
         {
-            e.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(6);
-            return client.List(ct);
-        });
-        if (id == null) return Results.Ok(previews);
-        if (!previews!.Any(x => x.Id == id)) return Results.NotFound();
+            var previews = await cache.GetOrCreateAsync("ideas", e =>
+            {
+                e.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(6);
+                return client.List(ct);
+            });
+            if (id == null) return Results.Ok(previews);
+            if (!previews!.Any(x => x.Id == id)) return Results.NotFound();
+        }
         var card = await cache.GetOrCreateAsync($"idea:{id}",e =>
         {
             e.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(6);

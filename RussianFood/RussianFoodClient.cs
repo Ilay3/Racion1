@@ -7,6 +7,7 @@ namespace Racion.RussianFood;
 public record Preview(int Id, string Title,string? Image);
 public record Card(int Id, string Title, string[] Ingredients, string[] Steps)
 {
+    public string?[] Images { get; init; } = [];
     public string Url => $"https://www.russianfood.com/recipes/recipe.php?rid={Id}";
 }
 
@@ -49,10 +50,17 @@ public sealed class RussianFoodClient(HttpClient http)
         string[] Read(string xpath) => root.SelectNodes(xpath)?.Select(Clean)
             .Where(x => x.Length > 0).ToArray() ?? [];
         var ingredients = Read("//tr[starts-with(@class,'ingr_tr_')]");
-        var steps = Read("//div[contains(concat(' ',normalize-space(@class),' '),' step_n ')]//p");
+        var steps = root.Descendants("div").Where(node=>node.HasClass("step_n"))
+            .Select(node=>new {
+                Text=string.Join(" ",node.Descendants("p").Select(Clean)).Trim(),
+                Image=Photo(node.Descendants("img").FirstOrDefault())
+            }).Where(step=>step.Text.Length>0).ToArray();
         if (title == null || ingredients.Length == 0 || steps.Length == 0)
             throw new InvalidDataException($"Не удалось разобрать рецепт {id}");
-        return new Card(id, Clean(title), ingredients, steps);
+        return new Card(id, Clean(title), ingredients, steps.Select(s=>s.Text).ToArray())
+        {
+            Images=steps.Select(s=>s.Image).ToArray()
+        };
     }
 
     async Task<HtmlDocument> Load(string path, CancellationToken ct)
